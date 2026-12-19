@@ -1,0 +1,160 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Варіант А · Слово на сьогодні</title>
+<meta name="description" content="Одне коротке благословення на кожен день.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ruslan+Display&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Fira+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f3f0f6;--paper:#fbfaf7;--ink:#1d1a2b;--muted:#5d5873;--lapis:#23306b;--lapis-ink:#eef0fb;
+--gold:#b0811f;--gold-soft:#e8d6a6;--rule:#d9d3e3;--date:#23306b;
+--f-display:"Ruslan Display","Alegreya",Georgia,serif;--f-body:"Alegreya",Georgia,"Times New Roman",serif;
+--f-ui:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12111c;--paper:#1a1928;--ink:#ebe8f2;--muted:#a9a3bf;
+--lapis:#1c2557;--gold:#dcb257;--gold-soft:#5a4a24;--rule:#2f2d42;--date:#c9cff5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12111c;--paper:#1a1928;--ink:#ebe8f2;--muted:#a9a3bf;--lapis:#1c2557;--gold:#dcb257;
+--gold-soft:#5a4a24;--rule:#2f2d42;--date:#c9cff5;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:1.15rem;line-height:1.6;margin:0}
+.wrap{max-width:46rem;margin:0 auto;padding-inline:20px}
+h1,h2,h3{text-wrap:balance;margin:0}p{margin:0}a{color:inherit}
+.eyebrow{font-family:var(--f-ui);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.hero{background:var(--lapis);color:var(--lapis-ink);padding-block:3.5rem 2.6rem;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:auto -10% -55% auto;width:34rem;height:34rem;border-radius:50%;
+background:radial-gradient(circle,rgba(220,178,87,.32),rgba(220,178,87,0) 65%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;gap:1rem}
+.crumbs{font-family:var(--f-ui);font-size:.85rem;color:#c5cae6;display:flex;flex-wrap:wrap;gap:.3rem .6rem}
+.crumbs a{color:#e3c47c;text-decoration:none}
+.hero h1{font-family:var(--f-display);font-weight:400;font-size:clamp(2.4rem,8vw,4rem);line-height:1.05}
+.hero .lede{font-size:1.15rem;font-style:italic;color:#d6daf0;max-width:36rem}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chip{font-family:var(--f-ui);font-size:.88rem;border:1px solid rgba(227,196,124,.55);color:#eef0fb;background:transparent;
+border-radius:999px;padding:.3rem .85rem;cursor:pointer;text-decoration:none}
+.chip[aria-pressed="true"],.chip.on{background:#e3c47c;color:#1d1a2b;border-color:#e3c47c}
+.chip:focus-visible{outline:3px solid #e3c47c;outline-offset:2px}
+main{padding-block:2.2rem 1rem}
+.sec{margin-bottom:2.5rem}
+.sec>h2{font-family:var(--f-display);font-weight:400;font-size:clamp(1.7rem,6vw,2.3rem);margin-bottom:1rem}
+.month{font-family:var(--f-ui);font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:1.6rem 0 .7rem}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:1.1rem 1.2rem}
+.ev{display:grid;grid-template-columns:3.6rem 1fr;gap:1rem;align-items:start}
+.date{text-align:center;border-right:1px solid var(--rule);padding-right:.9rem}
+.date b{display:block;font-family:var(--f-display);font-weight:400;font-size:2rem;line-height:1;color:var(--date)}
+.date span{font-family:var(--f-ui);font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.body{min-width:0;display:grid;gap:.35rem}
+.card h3{font-family:var(--f-body);font-weight:700;font-size:1.3rem;line-height:1.2}
+.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
+.meta{font-family:var(--f-ui);font-size:.88rem;color:var(--muted)}
+.card p{font-size:1.05rem}
+.src{font-family:var(--f-ui);font-size:.78rem;color:var(--muted)}
+.tag{font-family:var(--f-ui);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.poster{width:100%;height:auto;border-radius:10px;border:1px solid var(--rule);display:block;margin-bottom:.4rem}
+.news .card{display:grid;gap:.5rem}
+.view{display:flex;justify-content:flex-end;gap:.4rem;margin-bottom:1rem;font-family:var(--f-ui);font-size:.85rem;color:var(--muted);align-items:center}
+.view button{font:inherit;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:8px;padding:.3rem .7rem;cursor:pointer;display:inline-flex;gap:.35rem;align-items:center}
+.view button[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.view svg{width:1rem;height:1rem;fill:currentColor}
+.compact .card{position:relative}
+.compact .ev .body,.compact .news .card{grid-template-columns:1fr 4.5rem;column-gap:.8rem}
+.compact .ev{grid-template-columns:2.6rem 1fr;gap:.7rem}.compact .date{padding-right:.6rem}.compact .date b{font-size:1.6rem}
+.compact .card p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.compact .poster{grid-column:2;grid-row:1/span 6;width:4.5rem;height:4.5rem;object-fit:cover;margin:0;align-self:start}
+.compact .body>*:not(.poster),.compact .news .card>*:not(.poster){grid-column:1}
+.empty{font-family:var(--f-ui);color:var(--muted);font-size:.95rem}
+[hidden]{display:none!important}
+footer{padding-block:2rem 3rem;font-family:var(--f-ui);font-size:.85rem;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem}
+.copy{display:inline-block;width:.72em;height:.72em;vertical-align:baseline;margin-right:.08em}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.skip{position:absolute;left:-999px;top:0;background:#e3c47c;color:#1d1a2b;padding:.5rem .9rem;font-family:var(--f-ui);z-index:2}
+.skip:focus{left:0}
+.stack{display:grid;gap:2.6rem;margin-bottom:2.5rem}
+.stack>section{display:grid;gap:1rem}
+.stack h2{font-family:var(--f-display);font-weight:400;font-size:clamp(1.6rem,5.5vw,2.1rem)}
+.about{color:var(--muted);font-size:1.1rem;max-width:36rem}
+.vlist{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+.v{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:.9rem;display:grid;gap:.8rem}
+@media (min-width:38rem){.v{grid-template-columns:15rem 1fr;align-items:start}.v.big{grid-template-columns:1fr}}
+.v h3{font-family:var(--f-body);font-weight:700;font-size:1.3rem;line-height:1.25}
+.v.big h3{font-size:1.6rem}
+.vbody{display:grid;gap:.5rem;min-width:0}
+.dur{font-family:var(--f-ui);font-size:.95rem;color:var(--muted)}
+.player{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+.player button{all:unset;box-sizing:border-box;display:block;width:100%;height:100%;cursor:pointer;position:relative}
+.player img{width:100%;height:100%;object-fit:cover;display:block}
+.player .play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(transparent 55%,rgba(0,0,0,.45))}
+.player .play span{width:4.2rem;height:4.2rem;border-radius:50%;background:#e3c47c;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.player .play svg{width:1.7rem;height:1.7rem;fill:#1d1a2b;margin-left:.25rem}
+.player button:focus-visible{outline:4px solid #e3c47c;outline-offset:-4px}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.btn{font-family:var(--f-ui);font-size:1rem;font-weight:500;text-decoration:none;border:1px solid var(--rule);border-radius:10px;
+padding:.6rem .95rem;background:var(--bg);color:var(--ink);min-height:44px;display:inline-flex;align-items:center}
+.btn.main{background:var(--lapis);color:#eef0fb;border-color:var(--lapis)}
+.btn:focus-visible,.stack a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.doors{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
+@media (min-width:34rem){.doors{grid-template-columns:1fr 1fr}}
+.doors a{display:flex;align-items:center;min-height:64px;padding:.9rem 1.1rem;border-radius:14px;background:var(--paper);
+border:1px solid var(--rule);font-family:var(--f-body);font-weight:700;font-size:1.3rem;text-decoration:none}
+.doors a::after{content:"→";margin-left:auto;color:var(--gold);font-weight:400}
+details{border-top:1px solid var(--rule);padding-top:.8rem}
+summary{font-family:var(--f-ui);font-weight:500;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details .vlist{margin-top:.8rem}
+.days{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.days a{display:grid;grid-template-columns:7.5rem 1fr;gap:.8rem;padding:.7rem .9rem;border-radius:10px;background:var(--paper);
+border:1px solid var(--rule);text-decoration:none;min-height:44px;align-items:center}
+.days b{font-family:var(--f-ui);font-weight:500;font-size:.9rem;color:var(--muted)}
+.note{font-family:var(--f-ui);font-size:.9rem;color:var(--muted)}
+.cmp{display:grid;gap:1rem}
+.cmp .card{display:grid;gap:.5rem}
+.cmp .card ul{margin:0;padding-left:1.2rem;font-size:1.02rem}
+</style></head><body>
+<a class="skip" href="#zmist">До змісту</a>
+<header class="hero"><div class="wrap">
+<nav class="crumbs" aria-label="Розділи"><a href="../index.html">Варіанти</a><span>/</span><span>А · Слово на сьогодні</span></nav>
+<h1>Слово на сьогодні</h1><p class="lede">Одне коротке благословення на кожен день.</p>
+</div></header>
+<main class="wrap" id="zmist"><div class="stack"><section aria-labelledby="h-day"><h2 id="h-day" class="visually-hidden">Відео дня</h2><ul class="vlist" id="day"><li class="v big"><p>Щоб побачити слово на сьогодні, увімкніть JavaScript або відкрийте <a href="https://www.youtube.com/@apostolua">канал на YouTube</a>.</p></li></ul><p class="note" id="perma"></p></section><section aria-labelledby="h-prev"><h2 id="h-prev">Попередні дні</h2><ul class="days" id="prev"></ul></section><section aria-labelledby="h-ev" id="ev" hidden><h2 id="h-ev">Найближча подія</h2><div class="card" id="evcard"></div><p><a class="btn" href="https://apostol.ua/ca/">Усі анонси</a></p></section><section aria-labelledby="h-book"><h2 id="h-book">Книжки до молитви</h2><p class="about">Молитовники, дев'ятниці й книжки видавництва «Апостол» — у нашій крамниці.</p><p><a class="btn" href="https://shop.apostol.ua/">Відкрити крамницю</a></p></section></div></main>
+<footer><div class="wrap"><span>Прототип розділу відео · 19.12.2026</span><span><span class="visually-hidden">©</span><svg class="copy" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13.1 7.4a4 4 0 1 0 0 5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> 2026 apostol.ua</span></div></footer>
+<script>
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('.player button');if(!b)return;
+  var f=document.createElement('iframe');
+  f.src='https://www.youtube-nocookie.com/embed/'+b.dataset.id+'?autoplay=1&rel=0';
+  f.title=b.getAttribute('aria-label');
+  f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;
+  f.referrerPolicy='strict-origin-when-cross-origin';
+  b.replaceWith(f);
+});
+document.querySelectorAll('a[data-viber]').forEach(function(a){
+  a.href='viber://forward?text='+encodeURIComponent(a.dataset.viber+' '+location.origin+location.pathname+'#'+a.dataset.anchor);
+});
+</script><script>
+(function(){
+  var D={"pool": [["-iHqr294t6A", "Благословення. Здоров'я (№ 47)", "3 хв"], ["0rvI9fJGxzY", "Благословення. Здоров'я (№ 48)", "3 хв"], ["1UN11hx6DXA", "Благословення. Не бійся (№ 9)", "3 хв"], ["1yQPi3hVUXQ", "Благословення. Здоров'я (№ 49)", "3 хв"], ["2LZCaQi6NFM", "Благословення. Не бійся (№ 36)", "3 хв"], ["4JAfir9iJ-0", "Благословення. Здоров'я (№ 20)", "3 хв"], ["5Fqi42OEcDg", "Благословення. Подружжя 21", "2 хв"], ["5Ky85H2Mse4", "Благословення. Подружжя 27", "3 хв"], ["5r7o3V8uEns", "Благословення. Не бійся (№ 43)", "3 хв"], ["6aCsUL1uzLY", "Благословення. Не бійся (№ 24)", "2 хв"], ["7MKeSRn-hC8", "Благословення. Подружжя 13", "2 хв"], ["7WaHTGDo-yY", "Благословення. Не бійся (№ 40)", "3 хв"], ["7d7aRxH4zZY", "Благословення. Подружжя 18", "2 хв"], ["9mfQwixqsn0", "Благословення. Здоров'я (№7)", "2 хв"], ["9wEWgFmRb1c", "Благословення. Здоров'я (№ 38)", "2 хв"], ["A6nFng_1x-M", "Благословення. Не бійся (№ 16)", "2 хв"], ["AmMa_1CyetM", "Благословення. Не бійся (№ 22)", "3 хв"], ["Au74uEA5zqQ", "Благословення. Не бійся (№ 4)", "3 хв"], ["BCiDN98t-8Q", "Благословення. Здоров'я (№3)", "1 хв"], ["BU8L3p-Y4NE", "Благословення. Здоров'я (№ 46)", "2 хв"], ["BnZAUVZgEYg", "Благословення. Не бійся (№ 1)", "3 хв"], ["BtxlbhwLTlM", "Благословення. Здоров'я (№ 13)", "2 хв"], ["C83ndhPq5PA", "Благословення. Не бійся (№ 30)", "2 хв"], ["CiqToJfT_9I", "Благословення. Не бійся (№ 39)", "3 хв"], ["Cq4TZqKECac", "Благословення. Не бійся (№ 23)", "2 хв"], ["DBJ94ozlJxI", "Благословення. Не бійся (№ 17)", "2 хв"], ["DuDISwNY8hI", "Благословення. Подружжя 10", "2 хв"], ["ElTfpPQP3Tg", "Благословення. Здоров'я (№ 11)", "1 хв"], ["GYnurHwYEtU", "Благословення. Подружжя 16", "4 хв"], ["Gf5W143zXow", "Благословення. Не бійся (№ 49)", "3 хв"], ["IhaF37PIcFc", "Благословення. Подружжя 23", "4 хв"], ["M68EJdisaag", "Благословення. Подружжя 14", "2 хв"], ["M_nsvWVgtDM", "Благословення. Не бійся (№ 21)", "2 хв"], ["NBAJHveniEE", "Благословення. Подружжя 28", "2 хв"], ["NVT4TS7DRY8", "Благословення. Здоров'я (№ 4)", "2 хв"], ["O1no05MJfCE", "Благословення. Не бійся (№ 14)", "3 хв"], ["Orj__XEyzg4", "Благословення. Не бійся (№ 3)", "2 хв"], ["P6cOup-yKxo", "Благословення. Подружжя 9", "3 хв"], ["PgPHMg2tg3o", "Благословення. Здоров'я (№ 24)", "2 хв"], ["QWp0HZb2k48", "Благословення. Не бійся (№ 38)", "2 хв"], ["Qv-4S8Ut5gU", "Благословення. Не бійся (№ 7)", "2 хв"], ["R2r2vQd0zw8", "Благословення. Здоров'я (№ 16)", "3 хв"], ["TROJvY28oZw", "Благословення. Не бійся (№ 52)", "3 хв"], ["TzCbRNhP8pk", "Благословення. Не бійся (№ 57)", "3 хв"], ["U7eGsOkXL14", "Благословення. Не бійся (№ 28)", "2 хв"], ["UaU9PwPt4xY", "Благословення. Не бійся (№ 20)", "2 хв"], ["V4obZuI3iwk", "Благословення. Не бійся (№ 19)", "2 хв"], ["VJEiwEla9Vg", "Благословення. Не бійся (№ 15)", "3 хв"], ["WewmdOrMWbc", "Благословення. Здоров'я (№ 8)", "2 хв"], ["XeEO0TsO9gI", "Благословення. Здоров'я (№ 22)", "2 хв"], ["YDyu3IKYAz0", "Благословення. Подружжя 8", "2 хв"], ["YL9EcTAHBVI", "Благословення. Здоров'я (№ 33)", "2 хв"], ["YSKsILdrfPM", "Благословення. Подружжя 20", "2 хв"], ["YbZCoSS76Ao", "Благословення. Не бійся (№ 33)", "3 хв"], ["YiGRwp9uc0Y", "Благословення. Не бійся (№ 13)", "2 хв"], ["Z5F3pOSNEyU", "Благословення. Не бійся (№ 31)", "3 хв"], ["_L_gdtq0Yps", "Благословення. Здоров'я (№ 21)", "2 хв"], ["_WhjGWHvKLc", "Благословення. Подружжя 15", "2 хв"], ["azT4VQuHQ8c", "Благословення. Здоров'я (№ 9)", "2 хв"], ["bb3EIfw8Jtk", "Благословення. Не бійся (№ 10)", "2 хв"], ["bby_2Dlp22U", "Благословення. Подружжя 7", "2 хв"], ["bk2y5xJ3vdU", "Благословення. Не бійся (№ 44)", "2 хв"], ["brYzotfZ7ws", "Благословення. Подружжя 22", "3 хв"], ["cuBmvW4pEUI", "Благословення. Подружжя 29", "2 хв"], ["cvH-cLSn6QY", "Благословення. Подружжя 25", "2 хв"], ["d-TUGPx8IrQ", "Благословення. Не бійся (№ 25)", "3 хв"], ["d4WHCLKhf1w", "Благословення. Не бійся (№ 34)", "2 хв"], ["dM5g2kt_1E4", "Благословення. Подружжя 17", "3 хв"], ["dccfgNX4DBk", "Благословення. Здоров'я (№ 35)", "2 хв"], ["eFA4PV-NNkA", "Благословення. Подружжя 12", "3 хв"], ["enOYxz8aDqo", "Благословення. Здоров'я (№ 40)", "2 хв"], ["eqflMILobm4", "Благословення. Здоров'я (№ 36)", "3 хв"], ["foqCPv9fVTA", "Благословення. Здоров'я (№6)", "2 хв"], ["fvABMnDvk_o", "Благословення. Подружжя 31", "3 хв"], ["g3VlAp_aU3Q", "Благословення. Не бійся (№ 45)", "2 хв"], ["gEbhqNRDk2w", "Благословення. Здоров'я (№19)", "2 хв"], ["hHj1dpDaY3A", "Благословення. Здоров'я (№ 45)", "3 хв"], ["hIXzTM4yRaE", "Благословення. Не бійся (№ 11)", "3 хв"], ["hZuUZokp45o", "Благословення. Не бійся (№ 26)", "3 хв"], ["hlQT1wMp8H8", "Благословення. Не бійся (№ 6)", "2 хв"], ["hqzhXAhjWsQ", "Благословення. Не бійся (№ 46)", "2 хв"], ["iyr9DHTQcC0", "Благословення. Здоров'я (№ 41)", "2 хв"], ["jI-39koWA2U", "Благословення. Здоров'я (№ 14)", "2 хв"], ["jV2Be3FXdx0", "Благословення. Не бійся (№ 60)", "3 хв"], ["jxPUnOK4ImI", "Благословення. Не бійся (№ 8)", "3 хв"], ["kjGoOgCgN5g", "Благословення. Не бійся (№ 27)", "2 хв"], ["l2gh_5-KrOA", "Благословення. Подружжя 11", "2 хв"], ["l3-KFDDI6X8", "Благословення. Не бійся (№ 59)", "2 хв"], ["myOVSFJKMew", "Благословення. Не бійся (№ 41)", "2 хв"], ["n3wbRlNeQEo", "Благословення. Не бійся (№ 29)", "3 хв"], ["n8IIlZ5yPYw", "Благословення. Не бійся (№ 58)", "2 хв"], ["nLR4GFAwieg", "Благословення. Не бійся (№ 48)", "2 хв"], ["nU8cc0WuW1U", "Благословення. Здоров'я (№ 25)", "2 хв"], ["nbRHhCfCGy8", "Благословення. Не бійся (№ 50)", "3 хв"], ["nxhWj1DwBv8", "Благословення. Не бійся (№ 12)", "2 хв"], ["ofVMJA_3Cfs", "Благословення. Подружжя 30", "3 хв"], ["pi9Crov7rS8", "Благословення. Здоров'я (№ 43)", "2 хв"], ["pmObNHa5cMY", "Благословення. Здоров'я (№ 12)", "2 хв"], ["r38eB-qeV5A", "Благословення. Не бійся (№ 42)", "3 хв"], ["rl8AN4ihE0s", "Благословення. Подружжя 24", "2 хв"], ["u9B-W7BCLdE", "Благословення. Здоров'я (№ 39)", "2 хв"], ["ujwIvsamd0E", "Благословення. Здоров'я (№ 44)", "3 хв"], ["whGwJDKLR8E", "Благословення. Не бійся (№ 47)", "3 хв"], ["x2GOz_dvSoM", "Благословення. Здоров'я (№ 37)", "3 хв"], ["xadm2mQxsMA", "Благословення. Подружжя 19", "3 хв"], ["xkgN4LvpR2g", "Благословення. Подружжя 26", "3 хв"], ["xwN7f1G2mSU", "Благословення. Здоров'я (№5)", "2 хв"], ["xyB9uvyz-oI", "Благословення. Не бійся (№ 5)", "2 хв"], ["y866J8elieU", "Благословення. Не бійся (№ 51)", "3 хв"], ["yP8HSLuTtBA", "Благословення. Здоров'я (№1)", "2 хв"], ["yPlDA6ckAHg", "Благословення. Не бійся (№ 2)", "2 хв"], ["yVFAhZ7pcrg", "Благословення. Не бійся (№ 53)", "3 хв"], ["yuVbQdLr9O8", "Благословення. Здоров'я (№ 23)", "3 хв"], ["z8SsjLRe4CA", "Благословення. Не бійся (№ 32)", "3 хв"], ["zcYxctCydn4", "Благословення. Не бійся (№ 18)", "3 хв"], ["zteiPG5-Ins", "Благословення. Здоров'я (№ 17)", "2 хв"]], "events": [["2026-12-20", "Різдвяний ярмарок у церкві святого Миколая", "08:30–14:00 · Церква святого отця Миколая, 4 Bellwoods Ave, Торонто"], ["2026-12-20", "Біблійний курс: «Жінки в родоводі Ісуса Христа»", "13:00 · Катедра святого Йосафата, 143 Franklin Ave, Торонто (церковна зала)"], ["2026-12-24", "Традиційний Свят-вечір для громади", "Зала церкви святого Димитрія, 135 La Rose Ave, Торонто"], ["2026-12-24", "Навечір'я Різдва: Велике Повечер'я, Литія і святочна Літургія", "21:00 · Церква Успіння Пресвятої Богородиці, 3625 Cawthra Rd, Міссісага"], ["2026-12-27", "«Мозаїка українських колядок»", "16:00 · Old Mill, Brule Banquet Room, 21 Old Mill Rd, Торонто"], ["2027-01-05", "Спільна Йорданська вечеря", "18:00 · Old Mill, 21 Old Mill Rd, Торонто"], ["2027-01-05", "Спільна парафіяльна просфора-кутя з вертепом", "19:00 · Катедра святого Йосафата, 143 Franklin Ave, Торонто (парафіяльна зала)"], ["2027-01-05", "Спільна парафіяльна кутя", "після Водосвяття · Церква Успіння Пресвятої Богородиці, 3625 Cawthra Rd, Міссісага"], ["2027-01-09", "«Гостинна Маланка 2027»", "17:00 · Oasis Convention Centre, 1036 Lakeshore Rd E, Міссісага"], ["2027-01-10", "Спільна кутя в парафії святих Петра і Павла", "10:00 · Парафія святих апостолів Петра і Павла, 1490 Markham Rd, Скарборо"], ["2027-01-10", "Український різдвяний концерт: хори «Левада» й «Оріон»", "16:00 · Церква святого великомученика Димитрія, 135 La Rose Ave, Торонто"], ["2027-01-10", "«Разом колядуймо!»: концерт хору «Веснівка»", "16:00 · Our Lady of Sorrows Church, 3055 Bloor St W, Етобіко"]]}, pool=D.pool, MS=864e5;
+  function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function parse(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null}
+  function pick(d){var n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/MS);return pool[((n%pool.length)+pool.length)%pool.length]}
+  function nice(d){return d.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+  function esc(s){var x=document.createElement('span');x.textContent=s;return x.innerHTML}
+  var now=new Date(), real=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var day=parse(new URLSearchParams(location.search).get('d'))||real;
+  if(day>real)day=real;
+  var v=pick(day), yt='https://www.youtube.com/watch?v='+v[0], link=location.origin+location.pathname+'?d='+iso(day);
+  document.querySelector('.hero .lede').textContent=nice(day);
+  document.getElementById('day').innerHTML='<li class="v big"><div class="player"><button type="button" data-id="'+v[0]+'" aria-label="Дивитися: '+esc(v[1])+'">'
+    +'<img src="https://i.ytimg.com/vi/'+v[0]+'/hqdefault.jpg" alt="" width="480" height="360"><span class="play"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></span></span></button></div>'
+    +'<div class="vbody"><h3>'+esc(v[1])+'</h3><span class="dur">'+v[2]+'</span><div class="acts">'
+    +'<a class="btn" href="'+yt+'">Дивитися на YouTube</a>'
+    +'<a class="btn" href="viber://forward?text='+encodeURIComponent(v[1]+' '+link)+'">Переслати у Viber</a></div></div></li>';
+  document.getElementById('perma').textContent='Постійна адреса цього дня: '+link;
+  var prev='';for(var i=1;i<=6;i++){var p=new Date(day.getFullYear(),day.getMonth(),day.getDate()-i),w=pick(p);
+    prev+='<li><a href="?d='+iso(p)+'"><b>'+p.toLocaleDateString('uk-UA',{day:'numeric',month:'long'})+'</b><span>'+esc(w[1])+'</span></a></li>'}
+  document.getElementById('prev').innerHTML=prev;
+  var t=iso(real), ev=D.events.filter(function(x){return x[0]>=t})[0];
+  if(ev){var d=parse(ev[0]);document.getElementById('evcard').innerHTML='<span class="tag">'+d.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'})+'</span><h3>'+esc(ev[1])+'</h3><div class="meta">'+esc(ev[2])+'</div>';
+    document.getElementById('ev').hidden=false}
+})();
+</script>
+</body></html>
