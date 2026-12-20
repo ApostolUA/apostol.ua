@@ -1,0 +1,54 @@
+{
+  "_note": "Книжки для стрічки під анонсами. Обкладинка — img/books/<slug>.png (прозоре тло, висота 360).",
+  "shop": "https://shop.apostol.ua/",
+  "books": [
+    {
+      "slug": "vervytsia-vyzvolennia",
+      "title": "Вервиця визволення",
+      "author": "Регіс та Майза Кастро",
+      "url": "https://shop.apostol.ua/vervitsya-vizvolennya/",
+      "w": 258,
+      "h": 360
+    },
+    {
+      "slug": "40-zupynok",
+      "title": "40 коротких зупинок для кращої версії себе",
+      "author": "Наталія Сиротич",
+      "url": "https://shop.apostol.ua/40-korotkikh-zupinok-dlya-krashchoi-versii-sebe/",
+      "w": 258,
+      "h": 360
+    },
+    {
+      "slug": "dukhovna-borotba",
+      "title": "Духовна боротьба та розпізнавання духів",
+      "author": "Ден Берк",
+      "url": "https://shop.apostol.ua/dukhovna-borotba-ta-rozpiznavannia-dukhiv/",
+      "w": 251,
+      "h": 360
+    },
+    {
+      "slug": "pershi-kroky",
+      "title": "Перші кроки з Ісусом",
+      "author": "Рената Гіротті Гарсія",
+      "url": "https://shop.apostol.ua/pershi-kroky-z-isusom/",
+      "w": 262,
+      "h": 360
+    },
+    {
+      "slug": "moia-persha-vervytsia",
+      "title": "Моя перша вервиця",
+      "author": "Ліліана Лавренюк",
+      "url": "https://shop.apostol.ua/moya-persha-vervitsya/",
+      "w": 269,
+      "h": 360
+    },
+    {
+      "slug": "bozhyi-skalpel",
+      "title": "Божий скальпель. Зцілення постом",
+      "author": "Марек Заремба",
+      "url": "https://shop.apostol.ua/bozhiy-skalpel.-ztsilennya-postom/",
+      "w": 239,
+      "h": 360
+    }
+  ]
+}

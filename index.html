@@ -328,6 +328,28 @@ footer .wrap{padding-block:20px}
 </style>
 
 <div id="app"></div>
+<!-- стрічка книжок крамниці: збирає tools/books_strip.py з data/shop/books.json -->
+<style>.strip{margin:28px 0 24px;padding:1.2rem 0 1.4rem;display:grid;gap:.9rem;border-radius:16px;overflow:hidden;color:#eef0fb;
+background:radial-gradient(60% 90% at 78% 60%,rgba(227,196,124,.28),transparent 70%),linear-gradient(135deg,#23306b,#161d47)}
+.strip .head{display:flex;align-items:center;justify-content:space-between;gap:.8rem 1rem;padding:0 1.3rem;flex-wrap:wrap}
+.strip .eyebrow{font-family:inherit;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#e3c47c}
+.strip b{display:block;font-family:inherit;font-size:1.3rem;line-height:1.2}
+.strip .acts{display:flex;gap:.6rem;align-items:center}
+.strip .cta,.strip .pause{font-family:inherit;min-height:44px;border-radius:999px;display:inline-flex;align-items:center}
+.strip .cta{font-weight:600;font-size:.95rem;padding:.5rem 1rem;background:#e3c47c;color:#1d1a2b;text-decoration:none}
+.strip .pause{font-size:.85rem;min-width:44px;padding:.4rem .8rem;border:1px solid rgba(227,196,124,.6);background:rgba(18,17,28,.55);color:#eef0fb;cursor:pointer}
+.strip a:focus-visible,.strip .pause:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.strip .run{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.strip .track{display:flex;gap:2rem;width:max-content;padding:.5rem 1rem 1.2rem;animation:strip-run 42s linear infinite}
+.strip .track a{display:block;border-radius:6px;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.strip .track a:hover{transform:translateY(-6px) rotate(-2deg)}
+.strip .track img{display:block;height:10rem;width:auto;filter:drop-shadow(0 14px 16px rgba(0,0,0,.5))}
+.strip:hover .track,.strip:focus-within .track,.strip.paused .track{animation-play-state:paused}
+@keyframes strip-run{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.strip .track{animation:none}.strip .track a{transition:none}.strip .pause{display:none}
+.strip .run{overflow-x:auto;-webkit-mask:none;mask:none}.strip .track a[aria-hidden]{display:none}}</style>
+<div class="wrap"><aside class="strip" aria-label="Книжки крамниці «Апостол»"><div class="head"><span><span class="eyebrow">Крамниця «Апостол»</span><b>Книжки, що плекають віру</b></span><span class="acts"><button class="pause" type="button" aria-pressed="false">Пауза</button><a class="cta" href="https://shop.apostol.ua/">Усі книжки →</a></span></div><div class="run"><div class="track"><a href="https://shop.apostol.ua/vervitsya-vizvolennya/"><img src="/img/books/vervytsia-vyzvolennia.png?v=1797748419" width="258" height="360" alt="Обкладинка книжки «Вервиця визволення»" loading="lazy"></a><a href="https://shop.apostol.ua/40-korotkikh-zupinok-dlya-krashchoi-versii-sebe/"><img src="/img/books/40-zupynok.png?v=1797748419" width="258" height="360" alt="Обкладинка книжки «40 коротких зупинок для кращої версії себе»" loading="lazy"></a><a href="https://shop.apostol.ua/dukhovna-borotba-ta-rozpiznavannia-dukhiv/"><img src="/img/books/dukhovna-borotba.png?v=1797748419" width="251" height="360" alt="Обкладинка книжки «Духовна боротьба та розпізнавання духів»" loading="lazy"></a><a href="https://shop.apostol.ua/pershi-kroky-z-isusom/"><img src="/img/books/pershi-kroky.png?v=1797748419" width="262" height="360" alt="Обкладинка книжки «Перші кроки з Ісусом»" loading="lazy"></a><a href="https://shop.apostol.ua/moya-persha-vervitsya/"><img src="/img/books/moia-persha-vervytsia.png?v=1797748419" width="269" height="360" alt="Обкладинка книжки «Моя перша вервиця»" loading="lazy"></a><a href="https://shop.apostol.ua/bozhiy-skalpel.-ztsilennya-postom/"><img src="/img/books/bozhyi-skalpel.png?v=1797748419" width="239" height="360" alt="Обкладинка книжки «Божий скальпель. Зцілення постом»" loading="lazy"></a><a href="https://shop.apostol.ua/vervitsya-vizvolennya/" aria-hidden="true" tabindex="-1"><img src="/img/books/vervytsia-vyzvolennia.png?v=1797748419" width="258" height="360" alt="" loading="lazy"></a><a href="https://shop.apostol.ua/40-korotkikh-zupinok-dlya-krashchoi-versii-sebe/" aria-hidden="true" tabindex="-1"><img src="/img/books/40-zupynok.png?v=1797748419" width="258" height="360" alt="" loading="lazy"></a><a href="https://shop.apostol.ua/dukhovna-borotba-ta-rozpiznavannia-dukhiv/" aria-hidden="true" tabindex="-1"><img src="/img/books/dukhovna-borotba.png?v=1797748419" width="251" height="360" alt="" loading="lazy"></a><a href="https://shop.apostol.ua/pershi-kroky-z-isusom/" aria-hidden="true" tabindex="-1"><img src="/img/books/pershi-kroky.png?v=1797748419" width="262" height="360" alt="" loading="lazy"></a><a href="https://shop.apostol.ua/moya-persha-vervitsya/" aria-hidden="true" tabindex="-1"><img src="/img/books/moia-persha-vervytsia.png?v=1797748419" width="269" height="360" alt="" loading="lazy"></a><a href="https://shop.apostol.ua/bozhiy-skalpel.-ztsilennya-postom/" aria-hidden="true" tabindex="-1"><img src="/img/books/bozhyi-skalpel.png?v=1797748419" width="239" height="360" alt="" loading="lazy"></a></div></div></aside></div>
+<footer><div class="wrap">© 2026 apostol.ua</div></footer>
 <dialog id="view"></dialog>
 <dialog id="create"></dialog>
 <dialog id="map" aria-label="Карта подій"></dialog>
@@ -350,7 +372,7 @@ const PLACES = {
     chortkiv:{n:'Чортків', p:{zachattia:'Храм Непорочного Зачаття'}}}},
   ca:{n:'Канада', c:{
     toronto:{n:'Торонто', p:{josaphat:'Катедра святого Йосафата', spp:'Святих апостолів Петра і Павла', illi:'Святого пророка Іллі', eparchy:'Торонтська єпархія', vocations:'Служіння покликань Торонтської єпархії', pokrova:'Покрови Пресвятої Богородиці', nicholas:'Святого Миколая', eucharist:'Пресвятої Євхаристії', dormition:'Успіння Пресвятої Богородиці (Bathurst)', demetrius:'Святого Димитрія, Етобіко', shepherd:'Христа Доброго Пастиря, Етобіко', volodymyr:'Святого Володимира, Торнгіл', joseph:'Святого Йосифа, Оквіл', pokrovab:'Покрови Пресвятої Богородиці, Берлінгтон', yuriya:'Святого Юрія, Ошава', masi:'Інститут Шептицького (MASI)', hromada:'Українська громада', other:'Інші храми'}},
-    mississauga:{n:'Міссісага', p:{uspinnia:'Успіння Пресвятої Богородиці'}},
+    mississauga:{n:'Міссісага', p:{uspinnia:'Успіння Пресвятої Богородиці', hromada:'Українська громада'}},
     winnipeg:{n:'Вінніпег', p:{cathedral:'Катедра святих Володимира й Ольги'}}}}
 };
 // map points (from OpenStreetMap); an event goes on the map when its place line contains one of these names
@@ -363,6 +385,7 @@ const GEO = [
   ['1490 Markham Rd', 43.78837,-79.23675],
   ['Петра і Павла, Скарборо', 43.78837,-79.23675],
   ['Успіння Пресвятої Богородиці, Міссісага', 43.60683,-79.61641],
+  ['3625 Cawthra Rd', 43.60683,-79.61641],
   ['Собору святого Юра, Львів', 49.83708,24.01172],
   ['Собор святого Юра, Львів', 49.83708,24.01172],
   ['Воскресіння Христового, Івано-Франківськ', 48.92243,24.70856],
@@ -485,6 +508,46 @@ const ITEMS = [
   {d:'2026-11-27', d2:'2026-11-29', path:['ua','ternopil','galilea'], topic:'Школа християнського життя', title:'Курс «Нове життя»', img:'https://bvclalhwxduqxxyizbmd.supabase.co/storage/v1/object/public/course-banners/3cdc64e9-d05e-440d-8467-6954c9fd6a4e/1790273832658.jpg',
    text:'Вступний курс спільноти «Галилея» для тих, хто сумнівається, шукає або хоче відродити віру: спільне читання й розважання над Святим Письмом у теплій родинній атмосфері.',
    place:'Тернопіль', src:['Галилея','https://galilea.com.ua/events/de892884-dfa4-4639-bb88-131d9eb998a7']},
+  // Канада, Різдво 2026 – Маланка 2027: з парафіяльних бюлетенів і календаря КУК-Торонто (додано 19.12.2026)
+  {d:'2026-12-20', t:'08:30', t2:'14:00', path:['ca','toronto','nicholas'], topic:'Спільноти', title:'Різдвяний ярмарок у церкві святого Миколая',
+   text:'Гарячі обіди, святвечірні страви, печиво й подарунки до свят.',
+   place:'Церква святого отця Миколая, 4 Bellwoods Ave, Торонто', src:['бюлетень катедри святого Йосафата, 13.12.2026','https://saintjosaphat.com/content/bulletins/bulletin.pdf']},
+  {d:'2026-12-20', t:'13:00', path:['ca','toronto','josaphat'], topic:'Школа християнського життя', title:'Біблійний курс: «Жінки в родоводі Ісуса Христа»',
+   text:'Лекція після другої Служби Божої. Біблійна історія Мт 1,1–17. Проводить Марія Хома, ліценціат біблійних наук.',
+   place:'Катедра святого Йосафата, 143 Franklin Ave, Торонто (церковна зала)', src:['бюлетень катедри святого Йосафата, 13.12.2026','https://saintjosaphat.com/content/bulletins/bulletin.pdf']},
+  {d:'2026-12-24', t:'21:00', path:['ca','mississauga','uspinnia'], topic:'Богослужіння', title:'Навечір’я Різдва: Велике Повечер’я, Литія і святочна Літургія',
+   text:'25 грудня святочні Літургії о 8:00 (українською), 9:30 (українською й англійською) та 11:00 (українською).',
+   place:'Церква Успіння Пресвятої Богородиці, 3625 Cawthra Rd, Міссісага', src:['вісник парафії Успіння Пресвятої Богородиці, 20.12.2026','https://www.stmaryscawthra.com/wp-content/uploads/2026/12/December-20-2026-2.pdf']},
+  {d:'2026-12-24', path:['ca','toronto','demetrius'], topic:'Свята', title:'Традиційний Свят-вечір для громади',
+   text:'Запрошують Лицарі Колумба імені Андрея Шептицького. Квитки: дорослі — $70, молодь 7–13 років — $40, діти до 6 років — безкоштовно; при дверях не продаються. Годину й контакт для квитків дивіться в бюлетені.',
+   place:'Зала церкви святого Димитрія, 135 La Rose Ave, Торонто', src:['бюлетень катедри святого Йосафата, 13.12.2026','https://saintjosaphat.com/content/bulletins/bulletin.pdf']},
+  {d:'2026-12-27', t:'16:00', path:['ca','toronto','hromada'], topic:'Духовна музика', title:'«Мозаїка українських колядок»', img:'https://ucctoronto.ca/storage/img/CBC_Christmas2026_Tabloid_1796928780.jpg',
+   text:'Різдвяний концерт Канадської капели бандуристів: традиційні колядки з різних регіонів України.',
+   place:'Old Mill, Brule Banquet Room, 21 Old Mill Rd, Торонто', src:['календар КУК-Торонто','https://ucctoronto.ca/events/mozajika-ukrajinskih-kolyadok-1']},
+  {d:'2027-01-05', t:'18:00', path:['ca','toronto','hromada'], topic:'Свята', title:'Спільна Йорданська вечеря', img:'https://ucctoronto.ca/storage/img/925405180_1018371077918214_1476779818797801910_n_1795617483.jpg',
+   text:'Запрошують Український культурний центр Торонто та Ліґа українок Канади, відділ Торонто. Дванадцять традиційних пісних страв, колядники. Дорослі — $80, діти 5–11 років — $35.',
+   place:'Old Mill, 21 Old Mill Rd, Торонто', src:['календар КУК-Торонто','https://ucctoronto.ca/events/spilna-yordanska-vecherya']},
+  {d:'2027-01-05', t:'19:00', path:['ca','toronto','josaphat'], topic:'Свята', title:'Спільна парафіяльна просфора-кутя з вертепом',
+   text:'У навечір’я Богоявлення, після Великого Повечір’я. Квитки: $30, діти від 12 років — $20, до 12 років — безкоштовно; продаються щонеділі в церковній залі або в канцелярії.',
+   place:'Катедра святого Йосафата, 143 Franklin Ave, Торонто (парафіяльна зала)', src:['бюлетень катедри святого Йосафата, 13.12.2026','https://saintjosaphat.com/content/bulletins/bulletin.pdf']},
+  {d:'2027-01-05', t:'після Водосвяття', path:['ca','mississauga','uspinnia'], topic:'Свята', title:'Спільна парафіяльна кутя',
+   text:'Квитки: дорослі — $40, діти до 12 років — безкоштовно. Доступні в канцелярії до 2 січня; у день вечері не продаються.',
+   place:'Церква Успіння Пресвятої Богородиці, 3625 Cawthra Rd, Міссісага', src:['вісник парафії Успіння Пресвятої Богородиці, 20.12.2026','https://www.stmaryscawthra.com/wp-content/uploads/2026/12/December-20-2026-2.pdf']},
+  {d:'2027-01-09', t:'17:00', path:['ca','mississauga','hromada'], topic:'Культура', title:'«Гостинна Маланка 2027»', img:'https://ucctoronto.ca/storage/img/Malanka%20Gala_2027_1797260841.jpeg',
+   text:'Вечір українських традицій з живою музикою, вечерею та окремою програмою для дітей. Організатор — «Четверта хвиля». За афішею: дорослі — $175, молодь 13–18 років — $125, діти 5–12 років — $75, діти 2–4 років — безкоштовно.',
+   place:'Oasis Convention Centre, 1036 Lakeshore Rd E, Міссісага', src:['календар КУК-Торонто','https://ucctoronto.ca/events/gostinna-malanka-2027']},
+  {d:'2027-01-10', t:'10:00', path:['ca','toronto','spp'], topic:'Свята', title:'Спільна кутя в парафії святих Петра і Павла',
+   text:'Одна Літургія о 10:00, потім колядування та обід у залі. Запрошує ЛУКЖК. Вхід за добровільну пожертву; місця просять резервувати до 4 січня — контакт у бюлетені.',
+   place:'Парафія святих апостолів Петра і Павла, 1490 Markham Rd, Скарборо', src:['бюлетень парафії святих апостолів Петра і Павла, 20.12.2026','https://stspeterandpaul.com/wp-content/uploads/2026/12/Bulletin-26-12-20.pdf']},
+  {d:'2027-01-10', t:'16:00', path:['ca','toronto','demetrius'], topic:'Духовна музика', title:'Український різдвяний концерт: хори «Левада» й «Оріон»',
+   text:'Хори «Левада» й «Оріон» імені Василя Кардаша та ансамбль «Троїсті музики»; гості — хор «Діброва», хор «Меліора» (Кіченер), ансамбль «Крила», Марта Шпак. Квитки: $25 наперед, $30 при дверях, молодь до 16 років — безкоштовно. Після концерту кава в церковній залі.',
+   place:'Церква святого великомученика Димитрія, 135 La Rose Ave, Торонто', src:['календар КУК-Торонто','https://ucctoronto.ca/events/ukrainian-christmas-concert-1']},
+  {d:'2027-01-10', t:'16:00', path:['ca','toronto','hromada'], topic:'Духовна музика', title:'«Разом колядуймо!»: концерт хору «Веснівка»', img:'https://ucctoronto.ca/storage/img/Ves_Xmas2027_Flyer_FINAL__1795533141.jpg',
+   text:'Хор «Веснівка» і Торонтський український чоловічий камерний хор з камерним оркестром; гостя — Лана Пастушак. За афішею: квитки — $40, до 16 років — безкоштовно.',
+   place:'Our Lady of Sorrows Church, 3055 Bloor St W, Етобіко', src:['календар КУК-Торонто','https://ucctoronto.ca/events/rejoice-razom-kolyaduymo']},
+  {d:'2027-01-15', t:'18:00', path:['ca','toronto','hromada'], topic:'Культура', title:'Маланка Інституту святого Володимира', img:'https://ucctoronto.ca/storage/img/SVI%20Malanka-Classic%20620%20Poster_1796335742.jpg',
+   text:'Коктейлі о 18:00, вечеря о 19:00, живі виступи. Квитки: загальний — $180, молодь до 30 років — $130.',
+   place:'Інститут святого Володимира, 620 Spadina Ave, Торонто', src:['календар КУК-Торонто','https://ucctoronto.ca/events/svi-malanka-classic-620']},
 ].map(x => ({...x, date:new Date(x.d+'T12:00'), fut:new Date(x.d+'T12:00') >= TODAY}));
 
 const S = {path:[], d1:null, d2:null, calM:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), fut:true, past:true, lit:false, litN:7, litView:'days', langs:new Set(['u','e','x']), topics:new Set(), q:'', whereQ:'', whereOpen:false, side:false};
@@ -758,7 +821,7 @@ function render(){
   // any other control in the page: remember it by its action, so keyboard users keep their place
   const sel = !refocus && a && a!==document.body && a.closest('#app') && a.dataset.act ? `[data-act="${a.dataset.act}"]`+['k','t','w','f','n'].map(x=>a.dataset[x]!=null?`[data-${x}="${a.dataset[x]}"]`:'').join('') : '';
   uid = 0;
-  document.getElementById('app').innerHTML = page() + `<footer><div class="wrap">© 2026 apostol.ua</div></footer>`;
+  document.getElementById('app').innerHTML = page();
   drawMap('mini', false);
   if (refocus){ const q=document.getElementById(refocus); q.focus(); q.setSelectionRange(pos,pos); }
   else if (sel){ try { document.querySelector('#app '+sel)?.focus(); } catch(e){} }
@@ -1338,6 +1401,10 @@ document.addEventListener('click', e=>{ const l=e.target.closest('a.logo'); if(l
 render();
 </script>
 <script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAUCJEthGNd07V8tRpr1XsNoNJWiWxC9G8&loading=async&callback=mapsReady&language=uk" onerror="mapsFailed()"></script>
+<script>
+document.querySelectorAll('.strip .pause').forEach(function(b){b.addEventListener('click',function(){
+var on=b.closest('.strip').classList.toggle('paused');b.setAttribute('aria-pressed',on);b.textContent=on?'Далі':'Пауза';});});
+</script>
 
 </body>
 </html>
