@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 e = lambda s: html.escape(str(s), quote=True)
 
 CSS = """
-.strip{margin-top:2.5rem;padding:1.2rem 0 1.4rem;display:grid;gap:.9rem;border-radius:16px;overflow:hidden;color:#eef0fb;
+.strip{margin-top:2.5rem;padding:1.2rem 0 .4rem;display:grid;gap:.9rem;border-radius:16px;overflow:hidden;color:#eef0fb;
 background:radial-gradient(60% 90% at 78% 60%,rgba(227,196,124,.28),transparent 70%),linear-gradient(135deg,#23306b,#161d47)}
 .strip .head{display:flex;align-items:center;justify-content:space-between;gap:.8rem 1rem;padding:0 1.3rem;flex-wrap:wrap}
 .strip .eyebrow{font-family:var(--f-ui);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#e3c47c}
@@ -22,9 +22,9 @@ background:radial-gradient(60% 90% at 78% 60%,rgba(227,196,124,.28),transparent 
 .strip .pause{font-size:.85rem;min-width:44px;padding:.4rem .8rem;border:1px solid rgba(227,196,124,.6);background:rgba(18,17,28,.55);color:#eef0fb;cursor:pointer}
 .strip a:focus-visible,.strip .pause:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .strip .run{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.strip .track{display:flex;gap:2rem;width:max-content;padding:.5rem 1rem 1.2rem;animation:strip-run 42s linear infinite}
+.strip .track{display:flex;gap:2rem;width:max-content;padding:.5rem 1rem 2.6rem;animation:strip-run 42s linear infinite}
 .strip .track a{display:block;border-radius:6px;transition:transform .25s cubic-bezier(.22,1,.36,1)}
-.strip .track a:hover{transform:translateY(-6px) rotate(-2deg)}
+.strip .track a:hover{transform:translateY(-6px) rotate(2deg)}
 .strip .track img{display:block;height:10rem;width:auto;filter:drop-shadow(0 14px 16px rgba(0,0,0,.5))}
 .strip:hover .track,.strip:focus-within .track,.strip.paused .track{animation-play-state:paused}
 @keyframes strip-run{to{transform:translateX(-50%)}}
