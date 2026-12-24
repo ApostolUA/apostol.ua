@@ -1,0 +1,5 @@
+.DS_Store
+__pycache__/
+# пам'ять щоденної перевірки сайтів: велика, змінюється щодня, потрібна лише на цьому Mac
+tools/cache/sources_seen.json
+tools/cache/sources_new.json

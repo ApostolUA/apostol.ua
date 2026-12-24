@@ -197,6 +197,12 @@ def dedupe(videos):
     return list(best.values())
 
 
+def older(old, got, ch):
+    """З чужих каналів беремо лише останні відео; давніші, які вже є на сайті, лишаємо — інакше нове щодня витісняло б старе."""
+    ids, edge = {v["id"] for v in got}, min(v["d"] for v in got)[:7]
+    return [v for v in old if v["ch"] == ch and v["id"] not in ids and v["d"][:7] <= edge]
+
+
 def main():
     srcs = [s for s in json.loads((ROOT / "data" / "sources.json").read_text(encoding="utf-8"))["sources"] if s.get("video")]
     f = ROOT / "data" / "videos.json"
@@ -207,7 +213,12 @@ def main():
             got = channel_videos(s)
             if not got:
                 raise RuntimeError("порожня відповідь")
+            was = {v["id"] for v in old["videos"] if v["ch"] == s["id"]}
+            limit = s.get("video_limit", PER_CHANNEL)
+            if len({v["id"] for v in got}) < 0.8 * min(len(was), limit):  # YouTube віддав лише частину списку
+                raise RuntimeError(f"прийшло {len(got)} замість {len(was)}")
             print(f"{len(got):4d}  {s['name']}")
+            got += older(old["videos"], got, s["id"])
         except Exception as ex:  # мережа або зміна YouTube: лишаємо, що було
             got = [v for v in old["videos"] if v["ch"] == s["id"]]
             failed.append(s["name"])
