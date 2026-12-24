@@ -1,0 +1,821 @@
+{
+  "about": "База джерел для анонсів подій apostol.ua. Подію шукаємо лише тут; нове джерело спершу додаємо сюди. Перевіряє tools/sources_check.py.",
+  "checked": "2026-12-23",
+  "rules": {
+    "levels": {
+      "A": "Офіційне церковне джерело: єпархія, парафія, монастир, відпустове місце, семінарія, церковна спільнота. Сайт, бюлетень, календар.",
+      "B": "Офіційне нецерковне джерело: громадська організація, мистецький колектив, заклад. Подію бере на себе організатор.",
+      "C": "Підказка: медіа, блог, блогер, сторінка у Facebook, Instagram, TikTok, YouTube, Telegram. Саме по собі подію не підтверджує."
+    },
+    "two_sources": "Подію бажано підтвердити двома незалежними джерелами, з яких хоча б одне рівня A або B. Сайт парафії та її ж сторінка у Facebook — це одне джерело, а не два. Якщо друге джерело не знайшлося, подія з рівня A або B публікується з позначкою «одне джерело»; подія лише з рівня C не публікується.",
+    "social": "Соцмережі записуємо лише ті, на які посилається офіційний сайт джерела. Сторінок, знайдених пошуком, без такого посилання не додаємо.",
+    "facts": "Дата, час, адреса, ціна, контакт — тільки з джерела. Коли два джерела розходяться, беремо організатора і пишемо про розбіжність у примітці."
+  },
+  "types": {
+    "eparchy": "Єпархія",
+    "parish": "Парафія",
+    "monastery": "Монастир",
+    "pilgrimage": "Відпустове місце",
+    "seminary": "Семінарія, університет",
+    "community": "Церковна спільнота, рух, табір",
+    "organization": "Громадська організація",
+    "arts": "Мистецький колектив",
+    "media": "Медіа, блог",
+    "other": "Інше"
+  },
+  "sources": [
+    {
+      "id": "apostol",
+      "name": "Місія «Апостол»: фонд, видавництво, крамниця",
+      "type": "organization",
+      "level": "A",
+      "own": true,
+      "country": "ua",
+      "city": "lviv",
+      "url": "https://apostol.ua/",
+      "shop": "https://shop.apostol.ua/",
+      "social": [
+        "https://www.youtube.com/@apostolua"
+      ],
+      "note": "Свій сайт Івана. Власні події, книжки й відео — перше джерело; канал YouTube — головне джерело для розділу відео.",
+      "video": "https://www.youtube.com/@apostolua",
+      "video_playlists": true
+    },
+    {
+      "id": "kontakt",
+      "name": "KONTAKT Ukrainian TV, українська телемережа Канади",
+      "type": "media",
+      "level": "B",
+      "own": true,
+      "country": "ca",
+      "city": "toronto",
+      "url": "https://www.youtube.com/@kontaktutv",
+      "social": [],
+      "note": "Іван працює тут. Сюжети про події громади й парафій Торонто: добре друге джерело і відео до події. Адресу сайту телемережі дописати, коли Іван назве."
+    },
+    {
+      "id": "ucet",
+      "name": "Торонтська єпархія УГКЦ (Торонто і Східна Канада)",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ca",
+      "city": "toronto",
+      "place": "eparchy",
+      "url": "https://ucet.ca/",
+      "social": [],
+      "events": "https://ucet.ca/events/",
+      "events_kind": "календар подій єпархії (є й iCal)",
+      "note": "На сторінці https://ucet.ca/links/ — офіційний перелік сайтів УГКЦ у світі; з нього взято джерела з позначкою found_on."
+    },
+    {
+      "id": "ugcc",
+      "name": "Українська Греко-Католицька Церква, офіційний сайт",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://ugcc.ua/",
+      "social": [],
+      "note": "Загальноцерковні події, послання, рішення Синоду. Тут шукати й новини патріарших комісій."
+    },
+    {
+      "id": "zhyve",
+      "name": "«Живе телебачення», офіційне телебачення УГКЦ",
+      "type": "media",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://zhyve.tv/",
+      "social": [
+        "https://www.youtube.com/@ugcctv",
+        "https://www.facebook.com/zhyve.tv",
+        "https://www.instagram.com/tv.ugcc/"
+      ],
+      "note": "Трансляції богослужінь і відео УГКЦ; джерело для розділу відео.",
+      "video": "https://www.youtube.com/@ugcctv",
+      "video_limit": 60
+    },
+    {
+      "id": "dyvensvit",
+      "name": "«ДивенСвіт», майданчик Патріаршої комісії УГКЦ у справах молоді",
+      "type": "community",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://dyvensvit.org/",
+      "events": "https://dyvensvit.org/tag/patriarsha-komisiya-u-spravah-molodi-uhkts",
+      "events_kind": "стрічка комісії",
+      "social": []
+    },
+    {
+      "id": "zarvanytsia",
+      "name": "Марійський духовний центр «Зарваниця»",
+      "type": "pilgrimage",
+      "level": "A",
+      "country": "ua",
+      "city": "zarvanytsia",
+      "place": "centr",
+      "url": "https://zarvanytsya.org/",
+      "social": []
+    },
+    {
+      "id": "saintjosaphat",
+      "name": "Катедра святого Йосафата, Торонто",
+      "type": "parish",
+      "level": "A",
+      "country": "ca",
+      "city": "toronto",
+      "place": "josaphat",
+      "url": "https://saintjosaphat.com/",
+      "events": "https://saintjosaphat.com/content/bulletins/bulletin.pdf",
+      "events_kind": "бюлетень (PDF)",
+      "social": [
+        "https://www.facebook.com/StJosaphatCathedralToronto"
+      ]
+    },
+    {
+      "id": "stspeterandpaul",
+      "name": "Парафія святих апостолів Петра і Павла, Торонто",
+      "type": "parish",
+      "level": "A",
+      "country": "ca",
+      "city": "toronto",
+      "place": "spp",
+      "url": "https://stspeterandpaul.com/",
+      "events_kind": "бюлетень (PDF, адреса щотижня нова)",
+      "social": [
+        "https://www.facebook.com/PeterandPaulUCCToronto/",
+        "https://www.youtube.com/channel/UCEK7BFdbSkiTOEgOFg2Uogg/"
+      ]
+    },
+    {
+      "id": "saintelias",
+      "name": "Парафія святого пророка Іллі, Бремптон",
+      "type": "parish",
+      "level": "A",
+      "country": "ca",
+      "city": "toronto",
+      "place": "illi",
+      "url": "https://www.saintelias.com/",
+      "events_kind": "календар і бюлетень на сайті",
+      "social": [
+        "https://www.facebook.com/sainteliasbrampton",
+        "http://www.instagram.com/sainteliaschurch",
+        "https://www.youtube.com/channel/UCN941DIz7s35Ob_a7fiMx6A"
+      ],
+      "note": "Адреса без www дає помилку сертифіката; брати з www."
+    },
+    {
+      "id": "holyprotection",
+      "name": "Катедра Покрови Пресвятої Богородиці, Торонто",
+      "type": "parish",
+      "level": "A",
+      "country": "ca",
+      "city": "toronto",
+      "place": "pokrova",
+      "url": "https://holyprotection.ca/",
+      "social": [
+        "https://www.facebook.com/profile.php?id=61562353198336",
+        "https://www.instagram.com/holy_protection/",
+        "https://www.youtube.com/channel/UCBr61JGEyCs4RMp5QwhjVLw"
+      ]
+    },
+    {
+      "id": "saintnicholas",
+      "name": "Парафія святого Миколая, Торонто",
+      "type": "parish",
+      "level": "A",
+      "country": "ca",
+      "city": "toronto",
+      "place": "nicholas",
+      "url": "https://saintnicholas.ca/",
+      "social": [
+        "https://www.facebook.com/4bellwoods"
+      ]
+    },
+    {
+      "id": "hagiaeucharistia",
+      "name": "Парафія Пресвятої Євхаристії, Торонто",
+      "type": "parish",
+      "level": "A",
+      "country": "ca",
+      "city": "toronto",
+      "place": "eucharist",
+      "url": "https://www.hagiaeucharistia.com/",
+      "social": []
+    },
+    {
+      "id": "stdemetrius",
+      "name": "Парафія святого Димитрія, Етобіко",
+      "type": "parish",
+      "level": "A",
+      "country": "ca",
+      "city": "toronto",
+      "place": "demetrius",
+      "url": "https://stdemetriuschurch.com/",
+      "events": "https://stdemetriuschurch.com/bulletin/",
+      "events_kind": "бюлетень",
+      "social": [
+        "https://www.facebook.com/stdemetrius/",
+        "https://instagram.com/stdemetriuschurch",
+        "https://www.youtube.com/@st.demetriusukrainianchurc3047"
+      ]
+    },
+    {
+      "id": "sjucc",
+      "name": "Парафія святого Йосифа, Оквіл",
+      "type": "parish",
+      "level": "A",
+      "country": "ca",
+      "city": "toronto",
+      "place": "joseph",
+      "url": "https://www.sjucc.ca/",
+      "social": [
+        "https://www.facebook.com/StJosephsUkrainianCatholicChurch/",
+        "https://www.instagram.com/stjosephssjucc/",
+        "https://www.youtube.com/c/StJosephsUkrainianCatholicChurch"
+      ]
+    },
+    {
+      "id": "hpucc",
+      "name": "Парафія Покрови Пресвятої Богородиці, Берлінгтон",
+      "type": "parish",
+      "level": "A",
+      "country": "ca",
+      "city": "toronto",
+      "place": "pokrovab",
+      "url": "https://hpucc.ca/",
+      "social": [
+        "https://www.facebook.com/HolyProtectionBurlington/"
+      ]
+    },
+    {
+      "id": "stgeorge",
+      "name": "Парафія святого Юрія, Ошава",
+      "type": "parish",
+      "level": "A",
+      "country": "ca",
+      "city": "toronto",
+      "place": "yuriya",
+      "url": "https://stgeorgethegreatmartyr.com/",
+      "social": [
+        "https://www.facebook.com/stgeorgesukrainianchurch/"
+      ]
+    },
+    {
+      "id": "stmaryscawthra",
+      "name": "Парафія Успіння Пресвятої Богородиці, Міссісага",
+      "type": "parish",
+      "level": "A",
+      "country": "ca",
+      "city": "mississauga",
+      "place": "uspinnia",
+      "url": "https://www.stmaryscawthra.com/",
+      "social": [
+        "https://www.facebook.com/people/Dormition-of-the-Mother-of-God-Ukrainian-Catholic-Church-Mississauga/100080190424191/",
+        "https://www.youtube.com/channel/UCQRx4_qbJ8RGcuOgAFX_d4Q"
+      ]
+    },
+    {
+      "id": "b4j",
+      "name": "Катехитичний табір «Break for Jesus»",
+      "type": "community",
+      "level": "A",
+      "country": "ca",
+      "city": "toronto",
+      "place": "eparchy",
+      "url": "https://b4j.ca/",
+      "social": []
+    },
+    {
+      "id": "archeparchy-winnipeg",
+      "name": "Вінніпезька архієпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ca",
+      "city": "winnipeg",
+      "url": "https://archeparchy.ca/",
+      "social": [
+        "https://www.facebook.com/WpgArcheparchy/",
+        "https://www.instagram.com/wpgarcheparchy/",
+        "https://www.youtube.com/@ukrainiancatholicarcheparc9223"
+      ]
+    },
+    {
+      "id": "nweparchy",
+      "name": "Нью-Вестмінстерська єпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ca",
+      "city": "new-westminster",
+      "url": "https://nweparchy.ca/",
+      "social": []
+    },
+    {
+      "id": "ucctoronto",
+      "name": "Конґрес українців Канади, відділ Торонто",
+      "type": "organization",
+      "level": "B",
+      "country": "ca",
+      "city": "toronto",
+      "place": "hromada",
+      "url": "https://ucctoronto.ca/",
+      "events": "https://ucctoronto.ca/events",
+      "events_kind": "календар подій громади",
+      "social": [
+        "https://www.facebook.com/ucctoronto",
+        "https://www.instagram.com/ucctoronto/",
+        "https://twitter.com/ucctoronto"
+      ],
+      "note": "Добре друге джерело до парафіяльних бюлетенів. Час у заголовку й на сторінці події іноді різний — звіряти з організатором."
+    },
+    {
+      "id": "bandura",
+      "name": "Капела бандуристів імені Тараса Шевченка",
+      "type": "arts",
+      "level": "B",
+      "country": "ca",
+      "city": "",
+      "url": "https://bandura.org/",
+      "social": []
+    },
+    {
+      "id": "ugcc-lviv",
+      "name": "Львівська архієпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ua",
+      "city": "lviv",
+      "url": "https://ugcc.lviv.ua/",
+      "social": [
+        "https://www.facebook.com/LvivskaArchyeparhia/",
+        "https://www.instagram.com/lvivugcc/",
+        "https://www.youtube.com/channel/UCaOJa2zIpuQhNIxDGzS8_kw",
+        "https://www.facebook.com/sobor.sv.yura"
+      ]
+    },
+    {
+      "id": "ugccif",
+      "name": "Івано-Франківська архієпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ua",
+      "city": "frankivsk",
+      "url": "https://ugccif.org.ua/",
+      "social": [
+        "https://www.facebook.com/ugccif/",
+        "https://www.instagram.com/ugcc_if/",
+        "https://t.me/eparkhyif",
+        "https://www.youtube.com/channel/UCnjHh9SQNRLGG9nwJQ9lteA"
+      ],
+      "note": "Звідси події Погінського монастиря, семінарії й Університету Короля Данила."
+    },
+    {
+      "id": "galilea",
+      "name": "Спільнота «Галилея»",
+      "type": "community",
+      "level": "A",
+      "country": "ua",
+      "city": "ternopil",
+      "place": "galilea",
+      "url": "https://galilea.com.ua/",
+      "events": "https://galilea.com.ua/events",
+      "events_kind": "сторінка подій",
+      "social": [
+        "https://www.facebook.com/GalileaUkraine/"
+      ]
+    },
+    {
+      "id": "maryschool",
+      "name": "Школа Марії",
+      "type": "community",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://maryschool.org/",
+      "events": "https://maryschool.org/uk/events",
+      "events_kind": "сторінка подій",
+      "social": []
+    },
+    {
+      "id": "velychlviv",
+      "name": "«Духовна велич Львова», релігійний портал",
+      "type": "media",
+      "level": "C",
+      "country": "ua",
+      "city": "lviv",
+      "url": "https://velychlviv.com/",
+      "social": [
+        "https://www.facebook.com/velych.lviv/",
+        "https://www.instagram.com/dukhovnavelich",
+        "https://t.me/velychlviv"
+      ],
+      "note": "Медіа, не організатор: подію звідси підтверджувати сайтом парафії чи архієпархії."
+    },
+    {
+      "id": "ugcc-map",
+      "name": "Інтерактивна карта УГКЦ",
+      "type": "other",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://map.ugcc.ua/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "synod",
+      "name": "Синод Єпископів УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://synod.ugcc.ua/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "edmonton",
+      "name": "Едмонтонська єпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ca",
+      "city": "",
+      "url": "https://eeparchy.com/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "saskatoon",
+      "name": "Саскатунська єпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ca",
+      "city": "",
+      "url": "https://skeparchy.org/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "kyiv",
+      "name": "Київська архієпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://ugcc.church/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "ternopil",
+      "name": "Тернопільсько-Зборівська архієпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://tze.org.ua/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "buchach",
+      "name": "Бучацька єпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://buchacheparchy.org.ua/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "kolomyia",
+      "name": "Коломийсько-Чернівецька єпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://kolugcc.org.ua/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "sambir",
+      "name": "Самбірсько-Дрогобицька єпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://sde.org.ua/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "sokal",
+      "name": "Сокальсько-Жовківська єпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://sokaleparchy.org.ua/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "stryi",
+      "name": "Стрийська єпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://stryiugcc.org.ua/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "lutsk",
+      "name": "Луцький екзархат УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://lutsk-ugcc.org.ua/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "odesa",
+      "name": "Одеський екзархат УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://ugcc.od.ua/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "wroclaw",
+      "name": "Вроцлавсько-Кошалінська єпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "pl",
+      "city": "",
+      "url": "https://cerkiew.net.pl/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "olsztyn",
+      "name": "Ольштинсько-Гданська єпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "pl",
+      "city": "",
+      "url": "https://cerkiew.eu/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "philadelphia",
+      "name": "Філадельфійська архієпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "us",
+      "city": "",
+      "url": "https://ukrcatholic.org/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "stamford",
+      "name": "Стемфордська єпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "us",
+      "city": "",
+      "url": "https://www.stamforddio.org/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "chicago",
+      "name": "Чиказька єпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "us",
+      "city": "",
+      "url": "https://chicagougcc.org/en/enhome/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "parma",
+      "name": "Пармська єпархія УГКЦ",
+      "type": "eparchy",
+      "level": "A",
+      "country": "us",
+      "city": "",
+      "url": "https://stjosaphateparchy.com/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "curitiba",
+      "name": "Куритибська архієпархія УГКЦ (Бразилія)",
+      "type": "eparchy",
+      "level": "A",
+      "country": "br",
+      "city": "",
+      "url": "https://metropolia.org.br/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "buenos-aires",
+      "name": "Єпархія Покрови Пресвятої Богородиці в Буенос-Айресі",
+      "type": "eparchy",
+      "level": "A",
+      "country": "ar",
+      "city": "",
+      "url": "http://www.eparquia-pokrov.org/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "australia",
+      "name": "УГКЦ в Австралії, Новій Зеландії та Океанії",
+      "type": "eparchy",
+      "level": "A",
+      "country": "au",
+      "city": "",
+      "url": "https://catholicukes.au/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "london",
+      "name": "Єпархія Пресвятої Родини в Лондоні",
+      "type": "eparchy",
+      "level": "A",
+      "country": "gb",
+      "city": "",
+      "url": "https://www.ucc-gb.com/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "germany",
+      "name": "Апостольський екзархат у Німеччині та Скандинавії",
+      "type": "eparchy",
+      "level": "A",
+      "country": "de",
+      "city": "",
+      "url": "http://www.ukrainische-kirche.de/wp/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "italy",
+      "name": "Апостольський екзархат в Італії",
+      "type": "eparchy",
+      "level": "A",
+      "country": "it",
+      "city": "",
+      "url": "https://esarcato-apostolico-ucraino.it/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "royaldoors",
+      "name": "Royal Doors, англомовні матеріали для українських католиків",
+      "type": "media",
+      "level": "C",
+      "country": "ca",
+      "city": "",
+      "url": "https://royaldoors.net/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "risu",
+      "name": "РІСУ, Релігійно-інформаційна служба України",
+      "type": "media",
+      "level": "C",
+      "country": "ua",
+      "city": "",
+      "url": "https://risu.ua/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "ewtn",
+      "name": "EWTN, католицька телемережа",
+      "type": "media",
+      "level": "C",
+      "country": "us",
+      "city": "",
+      "url": "https://www.ewtn.com/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "slmedia",
+      "name": "Salt and Light, католицьке медіа Канади",
+      "type": "media",
+      "level": "C",
+      "country": "ca",
+      "city": "",
+      "url": "https://slmedia.org/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "ssmi",
+      "name": "Сестри Служебниці Непорочної Діви Марії",
+      "type": "monastery",
+      "level": "A",
+      "country": "ca",
+      "city": "",
+      "url": "https://ssmi.org/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "yorkton",
+      "name": "Редемптористи Йорктонської провінції",
+      "type": "monastery",
+      "level": "A",
+      "country": "ca",
+      "city": "",
+      "url": "http://yorktonredemptorists.com/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "masi",
+      "name": "Інститут митрополита Андрея Шептицького (MASI), Торонто",
+      "type": "seminary",
+      "level": "A",
+      "country": "ca",
+      "city": "toronto",
+      "url": "https://sheptytskyinstitute.ca/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/",
+      "place": "masi"
+    },
+    {
+      "id": "kofc",
+      "name": "Лицарі Колумба",
+      "type": "organization",
+      "level": "B",
+      "country": "ca",
+      "city": "",
+      "url": "https://www.kofc.org/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "ucwlc",
+      "name": "Ліга українських католицьких жінок Канади",
+      "type": "organization",
+      "level": "A",
+      "country": "ca",
+      "city": "",
+      "url": "https://ucwlc.ca/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "caritas",
+      "name": "Карітас України",
+      "type": "organization",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://caritas.ua/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    },
+    {
+      "id": "cmic",
+      "name": "Catholic Missions in Canada",
+      "type": "organization",
+      "level": "B",
+      "country": "ca",
+      "city": "",
+      "url": "https://cmic.info/",
+      "social": [],
+      "found_on": "https://ucet.ca/links/"
+    }
+  ],
+  "todo": [
+    "Назвав Іван 23.12.2026, офіційної адреси ще не знайдено — дописати, коли він дасть посилання: Біблійна школа «Апостол»; Школа християнського життя; ОКС (Об'єднання католицьких спільнот); комісія у справах сім'ї; ще одна школа (назву Іван уточнить).",
+    "Сайт телемережі KONTAKT: зараз у базі лише канал YouTube.",
+    "Відпустові місця: Погоня, Унів, Крехів, Гошів, Страдч — знайти офіційні сайти (тип pilgrimage). Зарваницю додано.",
+    "Блогери, TikTok, YouTube-канали священників: додавати рівнем C, коли Іван назве, кого вважає надійним.",
+    "Парафії з PLACES без сайту в базі: Успіння (Bathurst), Христа Доброго Пастиря (Етобіко), святого Володимира (Торнгіл) — взяти зі сторінки https://ucet.ca/our-parishes/.",
+    "Є в переліку Торонтської єпархії, але сайт 23.12.2026 не відкрився: Донецький екзархат УГКЦ — http://www.ugcc.dn.ua/ (<urlopen error [Errno 8] nodename nor servname provided, or ); Харківський екзархат УГКЦ — http://ugcc.kharkiv.ua/ (HTTP Error 500: Internal Server Error); Перемишльсько-Варшавська архієпархія УГКЦ — http://cerkiew.nazwa.pl/ (<urlopen error timed out>); Єпархія святого Володимира Великого в Парижі — http://ugcc.fr/ (HTTP Error 429: Too Many Requests); Український католицький університет — https://ucu.edu.ua/ (HTTP Error 403: Forbidden); CNEWA Canada, Католицька близькосхідна асоціація допомоги — https://cnewa.org/ca/ (HTTP Error 403: Forbidden)"
+  ]
+}
