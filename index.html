@@ -581,7 +581,7 @@ const ITEMS = [
    place:'Інститут святого Володимира, 620 Spadina Ave, Торонто', src:['календар КУК-Торонто','https://ucctoronto.ca/events/svi-malanka-classic-620']},
 ].map(x => ({...x, date:new Date(x.d+'T12:00'), fut:new Date(x.d+'T12:00') >= TODAY}));
 
-/*VIDEOS*/let VID={"updated":"2026-12-23","topics":["Святе Письмо","Слово і благословення на день","Богослужіння","Подружжя і сім'я","Віра і життя","Книжки і видавництво","Музика і фільми","Новини"],"channels":{"apostol":{"n":"Місія «Апостол»","site":"https://apostol.ua/","yt":"https://www.youtube.com/@apostolua"},"apostoltv":{"n":"«Апостол ТВ»","site":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA","yt":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA"},"zhyve":{"n":"«Живе телебачення»","site":"https://zhyve.tv/","yt":"https://www.youtube.com/@ugcctv"},"obiednani-khvaloiu":{"n":"«Об'єднані хвалою»","site":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ","yt":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ"},"yak-maria":{"n":"Спільнота «Як Марія» (УГКЦ)","site":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ","yt":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ"},"galilea":{"n":"Спільнота «Галилея»","site":"https://galilea.com.ua/","yt":"https://www.youtube.com/channel/UCq_fRg_Jj_c_CqUBO8dg3ow"}},"videos":[],"n":2684};/*END VIDEOS*/
+/*VIDEOS*/let VID={"updated":"2026-12-23","topics":["Святе Письмо","Слово і благословення на день","Богослужіння","Подружжя і сім'я","Віра і життя","Книжки і видавництво","Музика і фільми","Новини"],"channels":{"apostol":{"n":"Місія «Апостол»","site":"https://apostol.ua/","yt":"https://www.youtube.com/@apostolua"},"apostoltv":{"n":"«Апостол ТВ»","site":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA","yt":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA"},"zhyve":{"n":"«Живе телебачення»","site":"https://zhyve.tv/","yt":"https://www.youtube.com/@ugcctv"},"obiednani-khvaloiu":{"n":"«Об'єднані хвалою»","site":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ","yt":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ"},"yak-maria":{"n":"Спільнота «Як Марія» (УГКЦ)","site":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ","yt":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ"},"galilea":{"n":"Спільнота «Галилея»","site":"https://galilea.com.ua/","yt":"https://www.youtube.com/channel/UCq_fRg_Jj_c_CqUBO8dg3ow"}},"videos":[],"n":2645};/*END VIDEOS*/
 const S = {v:null, vid:false, vTopics:new Set(), vPls:new Set(), vOld:false, vN:24, path:[], d1:null, d2:null, calM:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), fut:true, past:true, lit:false, litN:7, litView:'days', langs:new Set(['u','e','x']), topics:new Set(), q:'', whereQ:'', whereOpen:false, side:false};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // whole calendar days from today (items carry a noon time, so compare midnights)
@@ -795,7 +795,12 @@ window.addEventListener('hashchange', ()=>{ readHash(); render(); window.scrollT
 function vidList(anyTopic){
   const q=S.q.trim().toLowerCase();
   const r=VID.videos.filter(v=>(anyTopic==='topic'||anyTopic===true||!S.vTopics.size||S.vTopics.has(v.topic)) && (anyTopic==='pl'||anyTopic===true||!S.vPls.size||S.vPls.has(v.pl)) && (!q||(v.t+' '+v.pl+' '+v.topic).toLowerCase().includes(q)));
-  return S.vOld&&!anyTopic ? r.slice().reverse() : r;
+  if (anyTopic) return r;
+  // a chosen programme goes episode by episode, by its number: "Спершу давні" starts from "Випуск 1" whatever the upload dates on YouTube are
+  if (S.vPls.size){ const ep=v=>{ const m=/(?<![сc]пец)випуск\D{0,3}(\d+)/i.exec(v.t); return m?+m[1]:null; }, k=S.vOld?1:-1;
+    // numbered episodes in their order; special issues and the rest follow, by date
+    return r.slice().sort((a,b)=>{ const x=ep(a), y=ep(b); if(a.pl!==b.pl) return a.pl<b.pl?-1:1; if((x==null)!==(y==null)) return x==null?1:-1; if(x!=null&&x!==y) return (x-y)*k; return (a.d<b.d?-1:a.d>b.d?1:0)*k; }); }
+  return S.vOld ? r.slice().reverse() : r;
 }
 // programmes and playlists of the channels (Знаки часу, Благословення…): a second way to sort, next to the topic
 function vidPls(){ const c={}; vidList('pl').forEach(v=>{ if(v.pl) c[v.pl]=(c[v.pl]||0)+1; }); S.vPls.forEach(p=>{ c[p]=c[p]||0; }); return Object.entries(c).sort((a,b)=>b[1]-a[1]); }

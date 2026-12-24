@@ -133,7 +133,8 @@
       "place": "centr",
       "url": "https://zarvanytsya.org/",
       "social": [],
-      "note": "Прощі — у першу чергу в анонси."
+      "note": "Графік прощ на рік, з фільтром за типом і календарем для підписки. 24.12.2026: сезон 2026 завершено, графіка на 2027 ще немає — перевіряти знову.",
+      "events": "https://zarvanytsya.org/grafik-proshch/"
     },
     {
       "id": "bibleschool",
@@ -155,7 +156,9 @@
       "country": "ua",
       "city": "stradch",
       "url": "https://stradch.com/",
-      "social": []
+      "social": [],
+      "events": "https://stradch.com/category/topnews/",
+      "note": "Оголошення парафії. Всеукраїнська проща до Страдча у 2026 була 26 червня (День мирянина); анонс на 2027 ще не з'явився — перевіряти з травня."
     },
     {
       "id": "studyty",
@@ -166,7 +169,8 @@
       "city": "univ",
       "url": "https://studyty.org.ua/",
       "social": [],
-      "note": "Унівська проща — анонси тут."
+      "note": "Сторінка «Проща» Унівської лаври. 24.12.2026 дати наступної прощі там немає.",
+      "events": "https://studyty.org.ua/0050-2/"
     },
     {
       "id": "obiednani-khvaloiu",

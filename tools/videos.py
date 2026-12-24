@@ -92,6 +92,8 @@ def row(e, src, pl, own):
     v = {"id": e["id"], "t": e["title"].strip(), "d": datetime.date.fromtimestamp(ts).isoformat()[:7], "ch": src["id"],
          "dur": int(e["duration"]) if e.get("duration") else None,
          "topic": src.get("video_topic") or topic_of(e["title"], pl), "pl": pl_name(pl)}
+    if re.search(r"знаки часу\D{0,12}\d", v["t"], re.I):  # випуск програми завжди в її добірці, хоч би де лежав на YouTube
+        v["pl"] = "Знаки часу"
     by = e.get("channel") or ""
     if by and own and by != own:  # чуже відео в добірці каналу: показуємо справжнього автора
         v["by"], v["byu"] = by, e.get("channel_url") or ""
@@ -181,6 +183,20 @@ def add_info(videos):
     print(f"Описів: {len(keep & set(cache))} з {len(videos)}")
 
 
+def dedupe(videos):
+    """Одне відео — один запис: те саме відео буває і на своєму каналі, і в чужій добірці. Лишаємо запис рідного каналу."""
+    best = {}
+    for v in videos:
+        o = best.get(v["id"])
+        if o is None or (o.get("by") and not v.get("by")):
+            if o and o["pl"] and not v["pl"]:
+                v["pl"], v["topic"] = o["pl"], o["topic"]
+            best[v["id"]] = v
+        elif v["pl"] and not o["pl"]:
+            o["pl"], o["topic"] = v["pl"], v["topic"]
+    return list(best.values())
+
+
 def main():
     srcs = [s for s in json.loads((ROOT / "data" / "sources.json").read_text(encoding="utf-8"))["sources"] if s.get("video")]
     f = ROOT / "data" / "videos.json"
@@ -197,6 +213,7 @@ def main():
             failed.append(s["name"])
             print(f"НЕ ОНОВЛЕНО ({str(ex)[:80]}), лишилось старих {len(got)}: {s['name']}", file=sys.stderr)
         videos += got
+    videos[:] = dedupe(videos)
     add_info(videos)
     videos.sort(key=lambda v: v["d"], reverse=True)
     data = {"updated": datetime.date.today().isoformat(), "topics": TOPICS,
