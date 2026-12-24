@@ -248,7 +248,11 @@ dialog#map{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none
 .vplay span{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:30px;display:grid;place-items:center;padding-left:5px}
 .vplay:hover span,.vplay:focus-visible span{background:var(--blue)}
 .ytp{position:relative;width:100%;height:100%;background:#000}
-.yhost,.yhost iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.yhost{position:absolute;inset:0;margin:auto;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.yhost iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* YouTube pins its title, links and logo to the edges of its frame: a frame twice as tall keeps the picture in the middle and pushes them out of sight */
+.yhost.tall iframe{inset:auto;top:-50%;height:200%;width:var(--w,100%);left:calc((100% - var(--w,100%))/2)}
+.ytp:fullscreen .yhost{width:min(100vw,177.78vh);height:min(100vh,56.25vw)}
 .ycover{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer}
 .ycover img{width:100%;height:100%;object-fit:cover;display:block}
 .ycover span{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:30px;display:grid;place-items:center;padding-left:5px}
@@ -822,12 +826,19 @@ function startPlayer(id, box){
       <button type="button" class="yb" data-y="full" aria-label="На весь екран">${Y_ICO.full}</button></div></div>`;
   const root=box.firstElementChild, q=x=>root.querySelector(x), cover=q('.ycover'), seek=q('.yseek'), vol=q('.yvol'), time=q('.ytime'), bPlay=q('[data-y=play]'), bMute=q('[data-y=mute]'), bFull=q('[data-y=full]');
   if (!root.requestFullscreen) bFull.hidden=true;
+  // the shape of the video (old ones are 4:3, shorts are upright) sets the width of the tall frame, so that nothing of the picture is cut
+  let started=false, shaped=false, state=-1;
+  const paint=()=>{ if(state===1) started=true; const on=state===1||(state===3&&started); root.classList.toggle('on', on&&shaped); return state===1||state===3; };
+  const host=q('.yhost'), ctl=new AbortController(); setTimeout(()=>ctl.abort(), 4000);
+  fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id), {signal:ctl.signal, referrerPolicy:'origin'}).then(x=>x.json())
+    .then(o=>{ if(o.width>0&&o.height>0){ const w=o.width/o.height/(16/9)*100; host.style.setProperty('--w', (w>98?100:w.toFixed(1))+'%'); /* sizes come rounded: 200×113 is 16:9 */ host.classList.add('tall'); } })
+    .catch(()=>{}).then(()=>{ shaped=true; paint(); });
   ytApi().then(YT=>{
     let dragging=false, timer=0;
     const fill=r=>r.style.setProperty('--p', (r.value-r.min)/(r.max-r.min)*100+'%');
     const p=new YT.Player(q('.yhost div'), {host:'https://www.youtube-nocookie.com', videoId:id, width:'100%', height:'100%',
       playerVars:{autoplay:1, controls:0, rel:0, modestbranding:1, playsinline:1, iv_load_policy:3, fs:0, disablekb:1, cc_load_policy:0},
-      events:{ onStateChange:e=>{ const on=e.data===1||e.data===3; root.classList.toggle('on', on); bPlay.innerHTML=on?Y_ICO.pause:Y_ICO.play; bPlay.setAttribute('aria-label', on?'Пауза':'Відтворити'); },
+      events:{ onStateChange:e=>{ state=e.data; const on=paint(); bPlay.innerHTML=on?Y_ICO.pause:Y_ICO.play; bPlay.setAttribute('aria-label', on?'Пауза':'Відтворити'); },
         onError:plain,
         onReady:()=>{ timer=setInterval(()=>{ if(!document.body.contains(root)){ clearInterval(timer); try{ p.destroy(); }catch(_){} return; }
           fill(vol);
