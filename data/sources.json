@@ -39,7 +39,23 @@
       ],
       "note": "Свій сайт Івана. Власні події, книжки й відео — перше джерело; канал YouTube — головне джерело для розділу відео.",
       "video": "https://www.youtube.com/@apostolua",
-      "video_playlists": true
+      "video_playlists": true,
+      "video_limit": 5000
+    },
+    {
+      "id": "apostoltv",
+      "name": "«Апостол ТВ», старий канал місії «Апостол»",
+      "type": "organization",
+      "level": "A",
+      "own": true,
+      "country": "ua",
+      "city": "lviv",
+      "url": "https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA",
+      "social": [],
+      "video": "https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA",
+      "video_limit": 5000,
+      "video_playlists": true,
+      "note": "Ранні випуски «Знаків часу» та інших програм. Знайдено пошуком на YouTube 23.12.2026 за підказкою Івана."
     },
     {
       "id": "kontakt",
@@ -116,7 +132,68 @@
       "city": "zarvanytsia",
       "place": "centr",
       "url": "https://zarvanytsya.org/",
+      "social": [],
+      "note": "Прощі — у першу чергу в анонси."
+    },
+    {
+      "id": "bibleschool",
+      "name": "Біблійна школа «Апостол»",
+      "type": "community",
+      "level": "A",
+      "own": true,
+      "country": "ua",
+      "city": "lviv",
+      "url": "https://bibleschool.apostol.ua/",
+      "social": [],
+      "note": "Свій сайт Івана."
+    },
+    {
+      "id": "stradch",
+      "name": "Страдч, церква Успіння Пресвятої Богородиці (відпустове місце)",
+      "type": "pilgrimage",
+      "level": "A",
+      "country": "ua",
+      "city": "stradch",
+      "url": "https://stradch.com/",
       "social": []
+    },
+    {
+      "id": "studyty",
+      "name": "Студійське чернецтво (Унівська лавра)",
+      "type": "pilgrimage",
+      "level": "A",
+      "country": "ua",
+      "city": "univ",
+      "url": "https://studyty.org.ua/",
+      "social": [],
+      "note": "Унівська проща — анонси тут."
+    },
+    {
+      "id": "obiednani-khvaloiu",
+      "name": "«Об'єднані хвалою», гурт прослави",
+      "type": "arts",
+      "level": "B",
+      "country": "ua",
+      "city": "",
+      "url": "https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ",
+      "social": [],
+      "video": "https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ",
+      "video_limit": 40,
+      "video_topic": "Музика і фільми",
+      "note": "Назвав Іван 23.12.2026. Офіційного сайту не знайдено, у базі лише канал YouTube."
+    },
+    {
+      "id": "yak-maria",
+      "name": "Спільнота «Як Марія» (УГКЦ)",
+      "type": "community",
+      "level": "A",
+      "country": "ua",
+      "city": "",
+      "url": "https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ",
+      "social": [],
+      "video": "https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ",
+      "video_limit": 40,
+      "note": "Назвав Іван 23.12.2026. Сайту не знайдено, у базі лише канал YouTube: молитви прослави, пісні."
     },
     {
       "id": "saintjosaphat",
@@ -382,12 +459,15 @@
       "events": "https://galilea.com.ua/events",
       "events_kind": "сторінка подій",
       "social": [
-        "https://www.facebook.com/GalileaUkraine/"
-      ]
+        "https://www.facebook.com/GalileaUkraine/",
+        "https://www.youtube.com/channel/UCq_fRg_Jj_c_CqUBO8dg3ow"
+      ],
+      "video": "https://www.youtube.com/channel/UCq_fRg_Jj_c_CqUBO8dg3ow",
+      "video_limit": 40
     },
     {
       "id": "maryschool",
-      "name": "Школа Марії",
+      "name": "Школа Марії (Школа християнського життя та євангелізації)",
       "type": "community",
       "level": "A",
       "country": "ua",
@@ -395,7 +475,8 @@
       "url": "https://maryschool.org/",
       "events": "https://maryschool.org/uk/events",
       "events_kind": "сторінка подій",
-      "social": []
+      "social": [],
+      "note": "За листом у пошті Івана (реєстрація на літню сесію 0–ІІ рівнів, 06.2026) це і є «Школа християнського життя». Якщо Іван мав на увазі іншу школу — виправити."
     },
     {
       "id": "velychlviv",
@@ -811,11 +892,12 @@
     }
   ],
   "todo": [
-    "Назвав Іван 23.12.2026, офіційної адреси ще не знайдено — дописати, коли він дасть посилання: Біблійна школа «Апостол»; Школа християнського життя; ОКС (Об'єднання католицьких спільнот); комісія у справах сім'ї; ще одна школа (назву Іван уточнить).",
     "Сайт телемережі KONTAKT: зараз у базі лише канал YouTube.",
-    "Відпустові місця: Погоня, Унів, Крехів, Гошів, Страдч — знайти офіційні сайти (тип pilgrimage). Зарваницю додано.",
     "Блогери, TikTok, YouTube-канали священників: додавати рівнем C, коли Іван назве, кого вважає надійним.",
     "Парафії з PLACES без сайту в базі: Успіння (Bathurst), Христа Доброго Пастиря (Етобіко), святого Володимира (Торнгіл) — взяти зі сторінки https://ucet.ca/our-parishes/.",
-    "Є в переліку Торонтської єпархії, але сайт 23.12.2026 не відкрився: Донецький екзархат УГКЦ — http://www.ugcc.dn.ua/ (<urlopen error [Errno 8] nodename nor servname provided, or ); Харківський екзархат УГКЦ — http://ugcc.kharkiv.ua/ (HTTP Error 500: Internal Server Error); Перемишльсько-Варшавська архієпархія УГКЦ — http://cerkiew.nazwa.pl/ (<urlopen error timed out>); Єпархія святого Володимира Великого в Парижі — http://ugcc.fr/ (HTTP Error 429: Too Many Requests); Український католицький університет — https://ucu.edu.ua/ (HTTP Error 403: Forbidden); CNEWA Canada, Католицька близькосхідна асоціація допомоги — https://cnewa.org/ca/ (HTTP Error 403: Forbidden)"
+    "Є в переліку Торонтської єпархії, але сайт 23.12.2026 не відкрився: Донецький екзархат УГКЦ — http://www.ugcc.dn.ua/ (<urlopen error [Errno 8] nodename nor servname provided, or ); Харківський екзархат УГКЦ — http://ugcc.kharkiv.ua/ (HTTP Error 500: Internal Server Error); Перемишльсько-Варшавська архієпархія УГКЦ — http://cerkiew.nazwa.pl/ (<urlopen error timed out>); Єпархія святого Володимира Великого в Парижі — http://ugcc.fr/ (HTTP Error 429: Too Many Requests); Український католицький університет — https://ucu.edu.ua/ (HTTP Error 403: Forbidden); CNEWA Canada, Католицька близькосхідна асоціація допомоги — https://cnewa.org/ca/ (HTTP Error 403: Forbidden)",
+    "Назвав Іван 23.12.2026, адреси не знайдено ні пошуком, ні в пошті ivan@apostol.ua: ОКС (Об'єднання католицьких спільнот), комісія у справах сім'ї. Іван радив глянути пошту apostol.ua@gmail.com (не під'єднана) або Facebook.",
+    "Відпустові місця — прощі йдуть в анонси в першу чергу. Є: Зарваниця, Страдч, Унів. Немає офіційної адреси: Гошів і Крехів (василіяни; сайт провінції osbm.in.ua відповів перевіркою безпеки — відкрити вручну), Погоня (поки через сайт Івано-Франківської архієпархії).",
+    "Христина Підлісецька (гурт KANA): власного каналу YouTube не знайдено, пісні лежать на чужих каналах — уточнити в Івана. Відео львівських спільнот — Іван радив пошукати."
   ]
 }
