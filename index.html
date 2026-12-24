@@ -134,6 +134,13 @@ dialog#map{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none
 #map .mnote{top:auto;bottom:calc(28px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:420px;font-size:13px}
 .gm-style .gm-style-iw-c,.gm-style .gm-style-iw-d{background:var(--card);color:var(--fg)}
 .gm-style .gm-style-iw-tc::after{background:var(--card)}
+/* Google paints the popup's scrollbar tracks white: on the dark card they show as white bars. Scroll only when the text does not fit, and keep the bars in the card's colours */
+.gm-style .gm-style-iw-c{padding:14px!important;max-width:min(360px,calc(100vw - 48px))!important}
+.gm-style .gm-style-iw-d{overflow:auto!important;max-width:none!important;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.gm-style .gm-style-iw-d::-webkit-scrollbar{width:6px;height:6px;background:transparent}
+.gm-style .gm-style-iw-d::-webkit-scrollbar-track,.gm-style .gm-style-iw-d::-webkit-scrollbar-track-piece{background:transparent}
+.gm-style .gm-style-iw-d::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.gm-style .gm-style-iw-d *{overflow-wrap:anywhere}
 .gm-style .gm-style-iw-chr button span{background-color:var(--muted)!important}
 .pop{display:flex;flex-direction:column;gap:10px;font:14px/1.4 var(--font);min-width:200px}
 .pop .pe{display:flex;flex-direction:column;gap:2px}
@@ -240,6 +247,28 @@ dialog#map{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none
 .vplay img{object-fit:cover}
 .vplay span{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:30px;display:grid;place-items:center;padding-left:5px}
 .vplay:hover span,.vplay:focus-visible span{background:var(--blue)}
+.ytp{position:relative;width:100%;height:100%;background:#000}
+.yhost,.yhost iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.ycover{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer}
+.ycover img{width:100%;height:100%;object-fit:cover;display:block}
+.ycover span{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:30px;display:grid;place-items:center;padding-left:5px}
+.ytp.on .ycover img,.ytp.on .ycover span{opacity:0}
+.ybar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:rgba(22,30,44,.9);color:#fff;font-size:14px;font-variant-numeric:tabular-nums;transition:opacity .2s}
+.ytp.on .ybar{opacity:0}
+.ytp.on:hover .ybar,.ytp:focus-within .ybar{opacity:1}
+.yb{min-width:36px;height:36px;flex:none;display:grid;place-items:center;padding:0 6px;border:0;border-radius:8px;background:transparent;color:#fff;font:inherit;cursor:pointer}
+.yb:hover,.yb:focus-visible{background:rgba(255,255,255,.16)}
+.ytime{flex:none;white-space:nowrap;padding:0 6px}
+.yseek,.yvol{-webkit-appearance:none;appearance:none;height:16px;background:transparent;cursor:pointer;--p:0%}
+.yseek{flex:1;min-width:40px;margin:0 10px}
+.yvol{width:84px;flex:none;--p:100%}
+.yseek::-webkit-slider-runnable-track,.yvol::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--blue) var(--p),rgba(255,255,255,.3) var(--p))}
+.yseek::-moz-range-track,.yvol::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+.yseek::-moz-range-progress,.yvol::-moz-range-progress{height:4px;border-radius:2px;background:var(--blue)}
+.yseek::-webkit-slider-thumb,.yvol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--blue);border:2px solid #fff}
+.yseek::-moz-range-thumb,.yvol::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--blue);border:2px solid #fff}
+@media (max-width:560px){.yvol{display:none}.ybar{left:6px;right:6px;bottom:6px;gap:2px;padding:4px 6px;font-size:13px}.yseek{margin:0 6px}}
+@media (prefers-reduced-motion:reduce){.ybar{transition:none}}
 .vp-main h1{font-size:24px;line-height:1.25;margin:16px 0 6px}
 .vp-main h2,.vp-side h2{font-size:16px;margin:22px 0 8px}
 .vp-side h2{margin-top:0}
@@ -771,6 +800,50 @@ function loadInfo(id){ const k=vShard(id); if(k in VINFO) return; VINFO[k]=null;
 let VID_STATE='';
 function loadVideos(){ if(VID_STATE) return; VID_STATE='loading'; fetch('/data/videos.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>{ VID=j; VID_STATE='ok'; }).catch(()=>{ VID_STATE='fail'; }).then(()=>{ if(S.vid||S.v) render(); }); }
 // one video on its own page: player, what the source says about it, and where the original is
+// Our own player over the YouTube one: the video still plays from YouTube, but the buttons are ours
+// (play, seek, sound, speed, full screen) and YouTube's own overlays stay out of the way.
+let YTAPI=null;
+function ytApi(){ return YTAPI||(YTAPI=new Promise((res,rej)=>{ const prev=window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady=()=>{ if(prev) prev(); res(window.YT); };
+  const sc=document.createElement('script'); sc.src='https://www.youtube.com/iframe_api'; sc.onerror=()=>{ YTAPI=null; rej(); }; document.head.appendChild(sc); })); }
+const Y_ICO={ play:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>',
+  vol:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>',
+  mute:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9zm18.3.1-1.4-1.4L17 10.6l-2.9-2.9-1.4 1.4 2.9 2.9-2.9 2.9 1.4 1.4 2.9-2.9 2.9 2.9 1.4-1.4-2.9-2.9z"/></svg>',
+  full:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M5 5h6v2H7v4H5zm8 0h6v6h-2V7h-4zM5 13h2v4h4v2H5zm12 0h2v6h-6v-2h4z"/></svg>' };
+function startPlayer(id, box){
+  const plain=()=>{ box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="Відео" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; };
+  box.innerHTML=`<div class="ytp"><div class="yhost"><div></div></div>
+    <button type="button" class="ycover" aria-label="Зупинити або продовжити відео"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><span aria-hidden="true">▶</span></button>
+    <div class="ybar"><button type="button" class="yb" data-y="play" aria-label="Пауза">${Y_ICO.pause}</button>
+      <button type="button" class="yb" data-y="mute" aria-label="Вимкнути звук">${Y_ICO.vol}</button><input type="range" class="yvol" min="0" max="100" value="100" aria-label="Гучність">
+      <input type="range" class="yseek" min="0" max="1000" value="0" aria-label="Перемотати">
+      <button type="button" class="yb yrate" data-y="rate" aria-label="Швидкість: 1×. Натисніть, щоб змінити">1×</button>
+      <span class="ytime">0:00 / 0:00</span>
+      <button type="button" class="yb" data-y="full" aria-label="На весь екран">${Y_ICO.full}</button></div></div>`;
+  const root=box.firstElementChild, q=x=>root.querySelector(x), cover=q('.ycover'), seek=q('.yseek'), vol=q('.yvol'), time=q('.ytime'), bPlay=q('[data-y=play]'), bMute=q('[data-y=mute]'), bFull=q('[data-y=full]');
+  if (!root.requestFullscreen) bFull.hidden=true;
+  ytApi().then(YT=>{
+    let dragging=false, timer=0;
+    const fill=r=>r.style.setProperty('--p', (r.value-r.min)/(r.max-r.min)*100+'%');
+    const p=new YT.Player(q('.yhost div'), {host:'https://www.youtube-nocookie.com', videoId:id, width:'100%', height:'100%',
+      playerVars:{autoplay:1, controls:0, rel:0, modestbranding:1, playsinline:1, iv_load_policy:3, fs:0, disablekb:1, cc_load_policy:0},
+      events:{ onStateChange:e=>{ const on=e.data===1||e.data===3; root.classList.toggle('on', on); bPlay.innerHTML=on?Y_ICO.pause:Y_ICO.play; bPlay.setAttribute('aria-label', on?'Пауза':'Відтворити'); },
+        onError:plain,
+        onReady:()=>{ timer=setInterval(()=>{ if(!document.body.contains(root)){ clearInterval(timer); try{ p.destroy(); }catch(_){} return; }
+          fill(vol);
+          const d=p.getDuration()||0, c=p.getCurrentTime()||0; time.textContent=vClock(Math.floor(c))+' / '+vClock(Math.floor(d)); if(!dragging&&d) seek.value=Math.round(c/d*1000); fill(seek); }, 400); } }});
+    const toggle=()=>{ p.getPlayerState&&(p.getPlayerState()===1||p.getPlayerState()===3) ? p.pauseVideo() : p.playVideo(); };
+    cover.addEventListener('click', toggle); bPlay.addEventListener('click', toggle);
+    seek.addEventListener('input', ()=>{ dragging=true; fill(seek); });
+    seek.addEventListener('change', ()=>{ p.seekTo(seek.value/1000*(p.getDuration()||0), true); dragging=false; });
+    const showMute=m=>{ bMute.innerHTML=m?Y_ICO.mute:Y_ICO.vol; bMute.setAttribute('aria-label', m?'Увімкнути звук':'Вимкнути звук'); };
+    bMute.addEventListener('click', ()=>{ const m=!p.isMuted(); m?p.mute():p.unMute(); showMute(m); });
+    vol.addEventListener('input', ()=>{ fill(vol); p.setVolume(+vol.value); if(+vol.value>0){ p.unMute(); showMute(false); } else { p.mute(); showMute(true); } });
+    const rates=[1,1.25,1.5,2,0.75], bRate=q('.yrate'); let ri=0;
+    bRate.addEventListener('click', ()=>{ ri=(ri+1)%rates.length; p.setPlaybackRate(rates[ri]); const t=String(rates[ri]).replace('.',',')+'×'; bRate.textContent=t; bRate.setAttribute('aria-label','Швидкість: '+t+'. Натисніть, щоб змінити'); });
+    bFull.addEventListener('click', ()=>{ document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen(); });
+  }, plain);
+}
 function vpageHTML(v){
   loadInfo(v.id);
   const ch=VID.channels[v.ch]||{}, yt='https://www.youtube.com/watch?v='+v.id;
@@ -784,7 +857,7 @@ function vpageHTML(v){
      <div class="pl">${[esc(v.topic), v.pl&&'добірка «'+esc(v.pl)+'»', vidDate(v.d), vidDur(v.dur)].filter(Boolean).join(' · ')}</div>
      <h2>Про відео</h2><div class="vdesc" id="vdesc">${descHTML(v.id)}</div>
    </div>
-   <aside class="vp-side"><h2>Джерело</h2><p class="pl">${v.by?'Відео іншого автора з добірки офіційного каналу.':'Відео й опис взято з офіційного каналу.'} Ми нічого в них не змінюємо.</p>
+   <aside class="vp-side"><h2>Джерело</h2>
      <dl class="facts">${src.map(([k,l,u])=>`<div><dt>${k}</dt><dd><a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a></dd></div>`).join('')}</dl>
      <a class="btn" href="${yt}" target="_blank" rel="noopener">Дивитися на YouTube</a>
    </aside></div>`
@@ -1437,7 +1510,7 @@ document.addEventListener('click', e=>{
   if (act==='cmode'){ if (b.dataset.m==='quick') openQuick(); else openCreate(true); return; }
   if (act==='reg'){ openReg(); return; }
   if (act==='addrow'){ addRegRow(); return; }
-  if (act==='vplay'){ b.parentNode.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.k}?autoplay=1&rel=0" title="Відео" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; return; }
+  if (act==='vplay'){ startPlayer(b.dataset.k, b.parentNode); return; }
   if (act==='login'){ openLogin(); return; }
   if (act==='acct'){ F.solo=true; if (ACC.who==='guest') openLogin(); else openAccount(); return; }
   if (act==='logout'){ ACC.who='guest'; ACC.name=''; ACC.mail=''; ACC.parish=''; ACC.orgs=[]; b.closest('dialog').close(); render(); toast('Ви вийшли.'); return; }
