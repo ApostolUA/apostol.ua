@@ -434,6 +434,7 @@ const PLACES = {
     pohonia:{n:'Погоня', p:{monastyr:'Погінський монастир'}},
     zarvanytsia:{n:'Зарваниця', p:{centr:'Марійський духовний центр'}},
     ternopil:{n:'Тернопіль', p:{galilea:'Спільнота «Галилея»'}},
+    kyiv:{n:'Київ', p:{patriarshyi:'Патріарший собор Воскресіння Христового', vasylia:'Храм святого Василія Великого'}},
     chortkiv:{n:'Чортків', p:{zachattia:'Храм Непорочного Зачаття'}}}},
   ca:{n:'Канада', c:{
     toronto:{n:'Торонто', p:{josaphat:'Катедра святого Йосафата', spp:'Святих апостолів Петра і Павла', illi:'Святого пророка Іллі', eparchy:'Торонтська єпархія', vocations:'Служіння покликань Торонтської єпархії', pokrova:'Покрови Пресвятої Богородиці', nicholas:'Святого Миколая', eucharist:'Пресвятої Євхаристії', dormition:'Успіння Пресвятої Богородиці (Bathurst)', demetrius:'Святого Димитрія, Етобіко', shepherd:'Христа Доброго Пастиря, Етобіко', volodymyr:'Святого Володимира, Торнгіл', joseph:'Святого Йосифа, Оквіл', pokrovab:'Покрови Пресвятої Богородиці, Берлінгтон', yuriya:'Святого Юрія, Ошава', masi:'Інститут Шептицького (MASI)', hromada:'Українська громада', other:'Інші храми'}},
@@ -616,6 +617,18 @@ const ITEMS = [
   {d:'2027-01-15', t:'18:00', path:['ca','toronto','hromada'], topic:'Культура', title:'Маланка Інституту святого Володимира', img:'https://ucctoronto.ca/storage/img/SVI%20Malanka-Classic%20620%20Poster_1796335742.jpg',
    text:'Коктейлі о 18:00, вечеря о 19:00, живі виступи. Квитки: загальний — $180, молодь до 30 років — $130.',
    place:'Інститут святого Володимира, 620 Spadina Ave, Торонто', src:['календар КУК-Торонто','https://ucctoronto.ca/events/svi-malanka-classic-620']},
+  {d:'2026-12-26', t:'11:00', path:['ua','kyiv','patriarshyi'], topic:'Богослужіння', title:'Собор Пресвятої Богородиці: Архиєрейська Божественна Літургія', img:'https://zhyve.tv/pub/video/0dfee1b89e72c751.jpg',
+   text:'Архиєрейська Божественна Літургія у свято Собору Пресвятої Богородиці. Пряма трансляція на «Живому телебаченні», початок об 11:00 за Києвом. Одне джерело.',
+   place:'Патріарший собор Воскресіння Христового, Київ; онлайн', src:['«Живе телебачення»','https://zhyve.tv/video/9472-sobor-presvyatoy-bogorodytsi-z-patriarshogo-soboru-ugkts/']},
+  {d:'2026-12-26', t:'15:00', path:['ua','kyiv','patriarshyi'], topic:'Духовна музика', title:'Різдвяний хоровий фестиваль «Victoria»', img:'https://zhyve.tv/pub/video/49eae86833de03b1.jpg',
+   text:'VIII Всеукраїнський хоровий фестиваль різдвяної музики. «Живе телебачення» веде онлайн-трансляцію, початок о 15:00 за Києвом. Одне джерело.',
+   place:'Патріарший собор Воскресіння Христового, Київ; онлайн', src:['«Живе телебачення»','https://zhyve.tv/video/9471-viii-vseukraynskyy-horovyy-festyval-rizdvyanoy-muzyky-victoria-2026/']},
+  {d:'2026-12-26', t:'20:30', path:['ua','kyiv','vasylia'], topic:'Спільноти', title:'Вечір пам’яті матері Моніки Полянської, ЧСВВ', img:'https://zhyve.tv/pub/video/5247e59141d98b61.jpg',
+   text:'До 75-ї річниці смерті матері Моніки (1885–1951) в таборі суворого режиму. Вона рятувала євреїв від переслідувань, організовувала курси медсестер, опікувалася сиротами. Ефір на «Живому телебаченні» о 20:30 за Києвом. Одне джерело.',
+   place:'Онлайн, «Живе телебачення»', src:['«Живе телебачення»','https://zhyve.tv/video/9474-vechir-pamyati-materi-moniky-polyanskoy-chsvv/']},
+  {d:'2027-01-13', t:'20:00', t2:'21:30', path:['ca','toronto','eparchy'], topic:'Спільноти', title:'«Ефата»: онлайн-зустрічі жіночої групи підтримки', img:'https://ucet.ca/wp-content/uploads/2026/12/%D0%96%D1%96%D0%BD%D0%BE%D1%87%D0%B0%D0%BE%D0%BD%D0%BB%D0%B0%D0%B9%D0%BD%D0%B2%D0%B5%D1%81%D0%BD%D1%8F%D0%BD%D0%B0-%D1%81%D0%B5%D1%81%D1%96%D1%8F2027-1.png',
+   text:'Запрошують жінок від 18 років. Перша зустріч — 13 січня, далі щодва тижні в середу до 24 березня. Посилання на Zoom — на сторінці єпархії. Одне джерело.',
+   place:'Онлайн, Zoom', src:['Торонтська єпархія УГКЦ','https://ucet.ca/event/ephata-womens-meeting-%d0%b7%d1%83%d1%81%d1%82%d1%80%d1%96%d1%87%d1%96-%d0%b6%d1%96%d0%bd%d0%be%d1%87%d0%be%d1%97-%d0%be%d0%bd%d0%bb%d0%b0%d0%b9%d0%bd-%d0%b3%d1%80%d1%83%d0%bf%d0%b8-%d0%bf/']}
 ].map(x => ({...x, date:new Date(x.d+'T12:00'), fut:new Date(x.d+'T12:00') >= TODAY}));
 
 /*VIDEOS*/let VID={"updated":"2026-12-25","topics":["Святе Письмо","Слово і благословення на день","Богослужіння","Подружжя і сім'я","Віра і життя","Книжки і видавництво","Музика і фільми","Новини"],"channels":{"apostol":{"n":"Місія «Апостол»","site":"https://apostol.ua/","yt":"https://www.youtube.com/@apostolua"},"apostoltv":{"n":"«Апостол ТВ»","site":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA","yt":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA"},"zhyve":{"n":"«Живе телебачення»","site":"https://zhyve.tv/","yt":"https://www.youtube.com/@ugcctv"},"obiednani-khvaloiu":{"n":"«Об'єднані хвалою»","site":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ","yt":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ"},"yak-maria":{"n":"Спільнота «Як Марія» (УГКЦ)","site":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ","yt":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ"},"galilea":{"n":"Спільнота «Галилея»","site":"https://galilea.com.ua/","yt":"https://www.youtube.com/channel/UCq_fRg_Jj_c_CqUBO8dg3ow"}},"videos":[],"n":2652};/*END VIDEOS*/
