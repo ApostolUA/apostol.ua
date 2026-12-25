@@ -798,7 +798,10 @@ const vidDate = d => { const [y,m,dd]=d.split('-').map(Number); if (dd) return d
 const vClock = s => { const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=String(s%60).padStart(2,'0'); return h ? h+':'+String(m).padStart(2,'0')+':'+x : m+':'+x; };
 // cover with the running time in its lower left corner
 const vthumb = v => `<span class="vth"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">${v.dur?`<span class="vdur"><span class="sr">Тривалість </span>${vClock(v.dur)}</span>`:''}</span>`;
-const chName = v => v.by||(VID.channels[v.ch]||{}).n||'';
+// the mission has three YouTube channels; readers see one source (links still lead to the real channel)
+const SAME_SRC = {'apostoltrk':'Місія «Апостол»', '«Апостол ТВ»':'Місія «Апостол»'};
+const srcName = n => SAME_SRC[n]||n||'';
+const chName = v => srcName(v.by||(VID.channels[v.ch]||{}).n);
 const vidDur = s => { if(!s) return ''; const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h ? h+' год '+m+' хв' : m ? m+' хв' : s+' с'; };
 // descriptions are heavy, so they load once, when the first video page opens
 const VINFO={};
@@ -807,7 +810,7 @@ const descHTML = id => { const sh=VINFO[vShard(id)]; if(!sh) return '<p class="p
 function loadInfo(id){ const k=vShard(id); if(k in VINFO) return; VINFO[k]=null; fetch('/data/video_info/'+k+'.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{ VINFO[k]=j; const el=document.getElementById('vdesc'); if(el&&S.v) el.innerHTML=descHTML(S.v); }); }
 // the list itself is big, so the page brings it after it has drawn itself
 let VID_STATE='';
-function loadVideos(){ if(VID_STATE) return; VID_STATE='loading'; fetch('/data/videos.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>{ VID=j; VID_STATE='ok'; }).catch(()=>{ VID_STATE='fail'; }).then(()=>{ if(S.vid||S.v) render(); }); }
+function loadVideos(){ if(VID_STATE) return; VID_STATE='loading'; fetch('/data/videos.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>{ VID=j; VID_STATE='ok'; pruneVid(); }).catch(()=>{ VID_STATE='fail'; }).then(()=>{ if(S.vid||S.v) render(); }); }
 // one video on its own page: player, what the source says about it, and where the original is
 // Our own player over the YouTube one: the video still plays from YouTube, but the buttons are ours
 // (play, seek, sound, speed, full screen) and YouTube's own overlays stay out of the way.
@@ -864,8 +867,8 @@ function vpageHTML(v){
   loadInfo(v.id);
   const ch=VID.channels[v.ch]||{}, yt='https://www.youtube.com/watch?v='+v.id;
   const more=VID.videos.filter(x=>x.id!==v.id&&x.topic===v.topic&&(!v.pl||x.pl===v.pl)).slice(0,6);
-  const src = v.by ? [['Оригінал відео','YouTube',yt], ['Автор відео',v.by,v.byu||yt], ch.yt&&['Добірку склав',ch.n,ch.yt]].filter(Boolean)
-    : [['Оригінал відео','YouTube',yt], ch.yt&&['Канал',ch.n,ch.yt], ch.site&&ch.site!==ch.yt&&['Сайт джерела',ch.site.replace(/^https?:\/\/|\/$/g,''),ch.site]].filter(Boolean);
+  const src = v.by ? [['Оригінал відео','YouTube',yt], ['Автор відео',chName(v),v.byu||yt], ch.yt&&srcName(ch.n)!==chName(v)&&['Добірку склав',srcName(ch.n),ch.yt]].filter(Boolean)
+    : [['Оригінал відео','YouTube',yt], ch.yt&&['Канал',chName(v),ch.yt], ch.site&&ch.site!==ch.yt&&['Сайт джерела',ch.site.replace(/^https?:\/\/|\/$/g,''),ch.site]].filter(Boolean);
   return `<a class="vback" href="#">← Усі відео</a>
    <div class="vp"><div class="vp-main">
      <div class="vframe"><button type="button" class="vplay" data-act="vplay" data-k="${v.id}" aria-label="Увімкнути відео: ${esc(v.t)}"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt=""><span aria-hidden="true">▶</span></button></div>
@@ -878,6 +881,28 @@ function vpageHTML(v){
      <a class="btn" href="${yt}" target="_blank" rel="noopener">Дивитися на YouTube</a>
    </aside></div>`
    +(more.length?`<section class="vmore-s"><div class="sec-h"><h2>${v.pl?'Ще з добірки «'+esc(v.pl)+'»':'Ще на тему «'+esc(v.topic)+'»'}</h2></div><div class="vgrid">`+more.map(x=>`<a class="vcard" href="#video/${x.id}">${vthumb(x)}<h4>${esc(x.t)}</h4><span class="pl">${esc(chName(x))} · ${vidDate(x.d)}</span></a>`).join('')+`</div></section>`:'');
+}
+// the tab and filters survive a page refresh; kept for this browser tab only, so a new visit starts clean
+const KEEP=['vid','vOld','vN','path','d1','d2','fut','past','lit','litN','litView','q'], KEEP_SETS=['vTopics','vPls','vChs','langs','topics'];
+function saveState(){
+  const o={day:+TODAY, calM:+S.calM}; KEEP.forEach(k=>o[k]=S[k]); KEEP_SETS.forEach(k=>o[k]=[...S[k]]);
+  try { sessionStorage.setItem('apostol-state', JSON.stringify(o)); } catch(e){}
+}
+function loadState(){
+  let o; try { o=JSON.parse(sessionStorage.getItem('apostol-state')); } catch(e){}
+  if(!o) return;
+  KEEP.forEach(k=>{ if(o[k]!==undefined) S[k]=o[k]; }); KEEP_SETS.forEach(k=>{ if(o[k]) S[k]=new Set(o[k]); });
+  if(o.calM) S.calM=new Date(o.calM);
+  // dates are counted from today: a tab left open overnight keeps the same calendar days
+  const gone=Math.round((TODAY-o.day)/864e5); if(S.d1!=null) S.d1-=gone; if(S.d2!=null) S.d2-=gone;
+  // the site may have changed since: drop a place or topic that is no longer there
+  try { pathName(S.path).forEach(n=>{ if(!n) throw 0; }); } catch(e){ S.path=[]; }
+  S.topics=new Set([...S.topics].filter(t=>TOPICS.includes(t)));
+}
+// same for the video filters, once the list of videos is here
+function pruneVid(){
+  const has=(set,vals)=>{ const a=new Set(vals); return new Set([...set].filter(x=>a.has(x))); };
+  S.vTopics=has(S.vTopics,VID.topics); S.vPls=has(S.vPls,VID.videos.map(v=>v.pl)); S.vChs=has(S.vChs,VID.videos.map(chName));
 }
 function readHash(){ const m=location.hash.match(/^#video\/([\w-]{6,20})$/); S.v=m?m[1]:null; if(S.v) S.vid=true; }
 window.addEventListener('hashchange', ()=>{ readHash(); render(); window.scrollTo(0,0); });
@@ -1015,6 +1040,7 @@ function placeStrip(t){
   const a=STRIP.querySelector('.track').getAnimations()[0]; if(a&&t!=null) a.currentTime=t;
 }
 function render(){
+  saveState();
   const stripT=STRIP.querySelector('.track').getAnimations()[0]?.currentTime;
   const a=document.activeElement, refocus = a && (a.id==='q'||a.id==='where') ? a.id : '', pos = refocus ? a.selectionStart : 0;
   // any other control in the page: remember it by its action, so keyboard users keep their place
@@ -1604,6 +1630,7 @@ document.addEventListener('keydown', e=>{
   else if(e.key==='ArrowDown'){ const f=document.querySelector('#where-list button'); if(f){ e.preventDefault(); f.focus(); } }
 });
 document.addEventListener('click', e=>{ const l=e.target.closest('a.logo'); if(l){ e.preventDefault(); if(S.v){ S.v=null; history.replaceState(null,'',location.pathname+location.search); } S.path=[]; S.topics.clear(); S.d1=S.d2=null; S.fut=S.past=true; S.q=''; render(); } });
+loadState();
 readHash();
 render();
 loadVideos();
