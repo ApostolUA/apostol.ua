@@ -397,6 +397,7 @@ footer .wrap{padding-block:20px}
 background:radial-gradient(60% 90% at 78% 60%,rgba(227,196,124,.28),transparent 70%),linear-gradient(135deg,#23306b,#161d47)}
 .strip .head{display:flex;align-items:center;justify-content:space-between;gap:.8rem 1rem;padding:0 1.3rem;flex-wrap:wrap}
 .strip .eyebrow{font-family:inherit;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#e3c47c}
+#strip-slot{min-width:0}#strip-slot .strip{margin:0}
 .strip b{display:block;font-family:inherit;font-size:1.3rem;line-height:1.2}
 .strip .acts{display:flex;gap:.6rem;align-items:center}
 .strip .cta,.strip .pause{font-family:inherit;min-height:44px;border-radius:999px;display:inline-flex;align-items:center}
@@ -995,7 +996,7 @@ function page(){
   else if (!L.all.length) feed += emptyHTML;
   else {
     const sec = (h, items) => `<section><div class="sec-h"><h2>${h}</h2></div><div class="list">${items.filter(i=>i.promo).map(evHTML).join('')}${items.some(i=>!i.promo&&days(i.date)===0)?`<div class="today"><b><i></i>${todayStr}</b></div>`:''}${byDay(items.filter(i=>!i.promo))}</div></section>`;
-    if (L.fut.length) feed += sec('Анонси', L.fut);
+    if (L.fut.length) feed += sec('Анонси', L.fut)+(L.past.length?'<div id="strip-slot"></div>':'');
     if (L.past.length) feed += sec('Новини', L.past);
   }
   return `<header class="bar"><div class="wrap">${logoHTML()}
@@ -1003,12 +1004,21 @@ function page(){
    ${S.v&&VID_STATE!=='ok' ? `<main class="wrap vpage"><div class="none">${VID_STATE==='fail'?'Не вдалося завантажити відео. Оновіть сторінку.':'Завантажую відео…'}</div></main>` : V ? `<main class="wrap vpage">${vpageHTML(V)}</main>` : `<div class="wrap"><h1 class="sr">Події та новини Церкви</h1>${bannerHTML()}</div>
    <div class="wrap main"><div>${sideWrap(filtersHTML())}</div><main class="feed">${feed}</main></div>`}`;
 }
+// the book strip lives once in the page: between «Анонси» and «Новини» when the feed shows them, else at the bottom.
+// render() rebuilds the feed, so the same strip is put back and keeps running from where it was
+const STRIP=document.querySelector('.strip'), STRIP_HOME=STRIP.parentNode;
+function placeStrip(t){
+  (document.getElementById('strip-slot')||STRIP_HOME).append(STRIP);
+  const a=STRIP.querySelector('.track').getAnimations()[0]; if(a&&t!=null) a.currentTime=t;
+}
 function render(){
+  const stripT=STRIP.querySelector('.track').getAnimations()[0]?.currentTime;
   const a=document.activeElement, refocus = a && (a.id==='q'||a.id==='where') ? a.id : '', pos = refocus ? a.selectionStart : 0;
   // any other control in the page: remember it by its action, so keyboard users keep their place
   const sel = !refocus && a && a!==document.body && a.closest('#app') && a.dataset.act ? `[data-act="${a.dataset.act}"]`+['k','t','w','f','n'].map(x=>a.dataset[x]!=null?`[data-${x}="${a.dataset[x]}"]`:'').join('') : '';
   uid = 0;
   document.getElementById('app').innerHTML = page();
+  placeStrip(stripT);
   drawMap('mini', false);
   if (refocus){ const q=document.getElementById(refocus); q.focus(); q.setSelectionRange(pos,pos); }
   else if (sel){ try { document.querySelector('#app '+sel)?.focus(); } catch(e){} }
