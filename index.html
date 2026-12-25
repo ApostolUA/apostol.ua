@@ -619,7 +619,7 @@ const ITEMS = [
 ].map(x => ({...x, date:new Date(x.d+'T12:00'), fut:new Date(x.d+'T12:00') >= TODAY}));
 
 /*VIDEOS*/let VID={"updated":"2026-12-24","topics":["Святе Письмо","Слово і благословення на день","Богослужіння","Подружжя і сім'я","Віра і життя","Книжки і видавництво","Музика і фільми","Новини"],"channels":{"apostol":{"n":"Місія «Апостол»","site":"https://apostol.ua/","yt":"https://www.youtube.com/@apostolua"},"apostoltv":{"n":"«Апостол ТВ»","site":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA","yt":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA"},"zhyve":{"n":"«Живе телебачення»","site":"https://zhyve.tv/","yt":"https://www.youtube.com/@ugcctv"},"obiednani-khvaloiu":{"n":"«Об'єднані хвалою»","site":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ","yt":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ"},"yak-maria":{"n":"Спільнота «Як Марія» (УГКЦ)","site":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ","yt":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ"},"galilea":{"n":"Спільнота «Галилея»","site":"https://galilea.com.ua/","yt":"https://www.youtube.com/channel/UCq_fRg_Jj_c_CqUBO8dg3ow"}},"videos":[],"n":2649};/*END VIDEOS*/
-const S = {v:null, vid:false, vTopics:new Set(), vPls:new Set(), vOld:false, vN:24, path:[], d1:null, d2:null, calM:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), fut:true, past:true, lit:false, litN:7, litView:'days', langs:new Set(['u','e','x']), topics:new Set(), q:'', whereQ:'', whereOpen:false, side:false};
+const S = {v:null, vid:false, vTopics:new Set(), vPls:new Set(), vChs:new Set(), vOld:false, vN:24, path:[], d1:null, d2:null, calM:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), fut:true, past:true, lit:false, litN:7, litView:'days', langs:new Set(['u','e','x']), topics:new Set(), q:'', whereQ:'', whereOpen:false, side:false};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // whole calendar days from today (items carry a noon time, so compare midnights)
 // the year is shown only for dates outside the current year
@@ -751,7 +751,8 @@ function filtersHTML(){
   const seg = `<div class="seg" role="group" aria-label="Що показати">${[['all','Усе',nf+np,!S.lit&&!S.vid&&S.fut&&S.past],['fut','Анонси',nf,!S.lit&&!S.vid&&S.fut&&!S.past],['past','Новини',np,!S.lit&&!S.vid&&S.past&&!S.fut],['lit','Літургії',LIT.filter(l=>litMatch(l)).length,S.lit],['vid','Відео',VID.videos.length?vidList(true).length:(VID.n||0),S.vid]].map(([k,l,n,on])=>`<button data-act="kind" data-k="${k}" aria-pressed="${on}">${l} <span>${n}</span></button>`).join('')}</div>`;
   if (S.vid) return seg
    +`<div><h3 class="cap">Тема</h3><div class="checks">`+VID.topics.map((t,i)=>`<label class="chk"><input type="checkbox" id="vt-${i}" data-act="vtopic" data-t="${esc(t)}" ${S.vTopics.has(t)?'checked':''}>${esc(t)}<span class="cnt">${vidList('topic').filter(v=>v.topic===t).length}</span></label>`).join('')+`</div></div>`
-   +`<div><h3 class="cap">Програма або добірка</h3><div class="checks">`+vidPls().map(([p,n],i)=>`<label class="chk"><input type="checkbox" id="vp-${i}" data-act="vpl" data-t="${esc(p)}" ${S.vPls.has(p)?'checked':''}>${esc(p)}<span class="cnt">${n}</span></label>`).join('')+`</div></div>`
+   +(vidPls().length?`<div><h3 class="cap">Програма або добірка</h3><div class="checks">`+vidPls().map(([p,n],i)=>`<label class="chk"><input type="checkbox" id="vp-${i}" data-act="vpl" data-t="${esc(p)}" ${S.vPls.has(p)?'checked':''}>${esc(p)}<span class="cnt">${n}</span></label>`).join('')+`</div></div>`:'')
+   +(VID.videos.length?`<div><h3 class="cap">Джерело</h3><div class="checks">`+vidChs().map(([c,n],i)=>`<label class="chk"><input type="checkbox" id="vc-${i}" data-act="vch" data-t="${esc(c)}" ${S.vChs.has(c)?'checked':''}>${esc(c)}<span class="cnt">${n}</span></label>`).join('')+`</div></div>`:'')
    +`<p class="lnote">Відео з офіційних каналів, оновлено ${VID.updated?VID.updated.split('-').reverse().join('.'):''}. Відео лишаються на YouTube, тут — добірка з посиланнями на оригінал.</p>`
    +`<button class="reset" data-act="reset">Скинути всі фільтри</button>`;
   if (S.lit) return whereHTML() + seg
@@ -787,7 +788,7 @@ function miniHTML(){
   return `<div class="mini"><div class="mbox" id="mini"></div><button type="button" class="open" data-act="map" aria-label="Відкрити карту на весь екран"><span>${n?`На карті: ${n} ${nWord(n)} ⤢`:'На карті нічого немає'}</span></button></div>`;
 }
 // "when" filter sits in the header of the first feed section
-function activeN(){ if (S.vid) return 1+S.vTopics.size+S.vPls.size+(S.q.trim()?1:0); return (S.lit?1+(3-S.langs.size):0)+(S.path.length?1:0)+S.topics.size+(S.d1!=null?1:0)+(S.fut&&S.past?0:1)+(S.q.trim()?1:0); }
+function activeN(){ if (S.vid) return 1+S.vTopics.size+S.vPls.size+S.vChs.size+(S.q.trim()?1:0); return (S.lit?1+(3-S.langs.size):0)+(S.path.length?1:0)+S.topics.size+(S.d1!=null?1:0)+(S.fut&&S.past?0:1)+(S.q.trim()?1:0); }
 // videos from the official channels of the source base (tools/videos.py fills VID)
 const VMON=['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
 // YouTube gives only an approximate date here: the month within the last year, the year before that
@@ -882,7 +883,7 @@ function readHash(){ const m=location.hash.match(/^#video\/([\w-]{6,20})$/); S.v
 window.addEventListener('hashchange', ()=>{ readHash(); render(); window.scrollTo(0,0); });
 function vidList(anyTopic){
   const q=S.q.trim().toLowerCase();
-  const r=VID.videos.filter(v=>(anyTopic==='topic'||anyTopic===true||!S.vTopics.size||S.vTopics.has(v.topic)) && (anyTopic==='pl'||anyTopic===true||!S.vPls.size||S.vPls.has(v.pl)) && (!q||(v.t+' '+v.pl+' '+v.topic).toLowerCase().includes(q)));
+  const r=VID.videos.filter(v=>(anyTopic==='topic'||anyTopic===true||!S.vTopics.size||S.vTopics.has(v.topic)) && (anyTopic==='pl'||anyTopic===true||!S.vPls.size||S.vPls.has(v.pl)) && (anyTopic==='ch'||anyTopic===true||!S.vChs.size||S.vChs.has(chName(v))) && (!q||(v.t+' '+v.pl+' '+v.topic).toLowerCase().includes(q)));
   if (anyTopic) return r;
   // a chosen programme goes episode by episode, by its number: "Спершу давні" starts from "Випуск 1" whatever the upload dates on YouTube are
   if (S.vPls.size){ const ep=v=>{ const m=/(?<![сc]пец)випуск\D{0,3}(\d+)/i.exec(v.t); return m?+m[1]:null; }, k=S.vOld?1:-1;
@@ -891,6 +892,8 @@ function vidList(anyTopic){
   return S.vOld ? r.slice().reverse() : r;
 }
 // programmes and playlists of the channels (Знаки часу, Благословення…): a second way to sort, next to the topic
+// every source, named as on the cards, with how many videos fit the other filters; the order stays put while filtering
+function vidChs(){ const c={}, all={}; const add=o=>v=>{ const k=chName(v); o[k]=(o[k]||0)+1; }; VID.videos.forEach(add(all)); vidList('ch').forEach(add(c)); return Object.keys(all).sort((a,b)=>all[b]-all[a]).map(k=>[k,c[k]||0]); }
 function vidPls(){ const c={}; vidList('pl').forEach(v=>{ if(v.pl) c[v.pl]=(c[v.pl]||0)+1; }); S.vPls.forEach(p=>{ c[p]=c[p]||0; }); return Object.entries(c).sort((a,b)=>b[1]-a[1]); }
 function vidHTML(){
   if (VID_STATE!=='ok') return `<section><div class="sec-h"><h2>Відео</h2></div><div class="none">${VID_STATE==='fail'?'Не вдалося завантажити список відео. Оновіть сторінку.':'Завантажую відео…'}</div></section>`;
@@ -1549,7 +1552,7 @@ document.addEventListener('click', e=>{
   else if (act==='vsort'){ S.vOld=b.dataset.k==='old'; S.vN=24; }
   else if (act==='vmore'){ S.vN+=24; }
   else if (act==='litview'){ S.litView=b.dataset.k; }
-  else if (act==='reset'){ S.path=[]; S.topics.clear(); S.d1=S.d2=null; S.fut=S.past=true; S.q=''; S.lit=false; S.vid=false; S.vTopics.clear(); S.vPls.clear(); S.vOld=false; S.vN=24; S.litN=7; S.litView='days'; S.langs=new Set(['u','e','x']); }
+  else if (act==='reset'){ S.path=[]; S.topics.clear(); S.d1=S.d2=null; S.fut=S.past=true; S.q=''; S.lit=false; S.vid=false; S.vTopics.clear(); S.vPls.clear(); S.vChs.clear(); S.vOld=false; S.vN=24; S.litN=7; S.litView='days'; S.langs=new Set(['u','e','x']); }
   else if (act==='side'){ S.side=!S.side; }
   else if (act==='showres'){ S.side=false; render(); document.querySelector('.feed').scrollIntoView({block:'start'}); return; }
   else if (act==='unchip'){ const c=b.dataset.c; if(c==='path')S.path=[]; else if(c==='q')S.q=''; else if(c==='date')S.d1=S.d2=null; else S.topics.delete(c.slice(2)); }
@@ -1579,6 +1582,7 @@ document.addEventListener('change', e=>{
   if (t.id==='cf-topic' && !F.img){ document.getElementById('cf-pic').innerHTML = t.value ? cover(t.value) : shipCover(); return; }
   if (act==='topic') t.checked ? S.topics.add(t.dataset.t) : S.topics.delete(t.dataset.t);
   else if (act==='vtopic'){ t.checked ? S.vTopics.add(t.dataset.t) : S.vTopics.delete(t.dataset.t); S.vN=24; }
+  else if (act==='vch'){ t.checked ? S.vChs.add(t.dataset.t) : S.vChs.delete(t.dataset.t); S.vN=24; }
   else if (act==='vpl'){ t.checked ? S.vPls.add(t.dataset.t) : S.vPls.delete(t.dataset.t); S.vN=24; }
   else if (act==='lang') t.checked ? S.langs.add(t.dataset.t) : S.langs.delete(t.dataset.t);
   else return;
