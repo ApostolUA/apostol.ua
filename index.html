@@ -10,6 +10,7 @@
 </head>
 <body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="/lib/maplibre-5.24.2/maplibre-gl.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
 /* Layout: modelled on Luma — calm page, filter panel left, events as rows with a square picture, click opens the full card; "Створити подію" in the top bar. Light = soft grey page, dark = deep navy. Blue for actions, yellow only for the logo mark and the "today" marker. */
@@ -132,16 +133,25 @@ dialog#map{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none
 #map .mhead{position:absolute;z-index:1000;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));right:60px;pointer-events:none}
 #map .mhead span{display:inline-block;background:var(--card);color:var(--fg);border-radius:8px;padding:7px 12px;font-size:14px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 #map .mnote{top:auto;bottom:calc(28px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:420px;font-size:13px}
-.gm-style .gm-style-iw-c,.gm-style .gm-style-iw-d{background:var(--card);color:var(--fg)}
-.gm-style .gm-style-iw-tc::after{background:var(--card)}
-/* Google paints the popup's scrollbar tracks white: on the dark card they show as white bars. Scroll only when the text does not fit, and keep the bars in the card's colours */
-.gm-style .gm-style-iw-c{padding:14px!important;max-width:min(360px,calc(100vw - 48px))!important}
-.gm-style .gm-style-iw-d{overflow:auto!important;max-width:none!important;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.gm-style .gm-style-iw-d::-webkit-scrollbar{width:6px;height:6px;background:transparent}
-.gm-style .gm-style-iw-d::-webkit-scrollbar-track,.gm-style .gm-style-iw-d::-webkit-scrollbar-track-piece{background:transparent}
-.gm-style .gm-style-iw-d::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
-.gm-style .gm-style-iw-d *{overflow-wrap:anywhere}
-.gm-style .gm-style-iw-chr button span{background-color:var(--muted)!important}
+.mini .mbox .mbox,#map .mbox .mbox{position:absolute;inset:0}
+.dot{display:block;width:13px;height:13px;padding:0;border-radius:50%;background:var(--blue);border:2px solid #fff;box-sizing:border-box}
+.dot.big{width:20px;height:20px;cursor:pointer}
+.dot.big::after{content:"";position:absolute;inset:-3px;border-radius:50%}
+.dot.big:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.maplibregl-map{font:12px/1.4 var(--font)}
+.maplibregl-popup{z-index:5}
+.maplibregl-popup-content{background:var(--card);color:var(--fg);border-radius:12px;padding:14px 30px 14px 14px;max-height:min(420px,60vh);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overflow-wrap:anywhere}
+.maplibregl-popup-close-button{color:var(--muted);font-size:22px;width:32px;height:32px;line-height:1}
+.maplibregl-popup-anchor-top .maplibregl-popup-tip,.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,.maplibregl-popup-anchor-top-right .maplibregl-popup-tip{border-bottom-color:var(--card)}
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip{border-top-color:var(--card)}
+.maplibregl-popup-anchor-left .maplibregl-popup-tip{border-right-color:var(--card)}
+.maplibregl-popup-anchor-right .maplibregl-popup-tip{border-left-color:var(--card)}
+.maplibregl-ctrl.maplibregl-ctrl-attrib{background:var(--card);opacity:.85;color:var(--muted)}
+.maplibregl-ctrl-attrib a{color:inherit}
+.mini .maplibregl-ctrl.maplibregl-ctrl-attrib{font-size:9px;line-height:14px;padding:0 4px}
+:root[data-theme="dark"] .maplibregl-ctrl-group{background:var(--card)}
+:root[data-theme="dark"] .maplibregl-ctrl-group button+button{border-top-color:var(--line)}
+:root[data-theme="dark"] .maplibregl-ctrl-group .maplibregl-ctrl-icon{filter:invert(1)}
 .pop{display:flex;flex-direction:column;gap:10px;font:14px/1.4 var(--font);min-width:200px}
 .pop .pe{display:flex;flex-direction:column;gap:2px}
 .pop .pe span{color:var(--muted);font-size:12.5px}
@@ -1543,47 +1553,95 @@ function submitCreate(){
   if (((ACC.who==='verified' && ACC.orgs.includes(par)) || fromQ) && !isNew){ ITEMS.push(it); render(); toast('Подію опубліковано.'); }
   else { QUEUE.push(fromQ ? {...it, by:fromQ.by} : {...it, mail, by:sender(mail)}); render(); toast(fromQ ? 'Організатора ще немає в списку: подія чекає в «На перевірку», там виберіть місто.' : 'Анонс надіслано. Він з’явиться у стрічці після перевірки редактором.'); }
 }
-// ---- map (Google Maps; the key works only on apostol.ua and preview.apostol.ua) ----
+// ---- map (MapLibre + OpenFreeMap: no key, no account) ----
 const MAPS = {};
 // Google Maps by default on every device; Apple Maps stays as the secondary link
 function routeHTML(ll, name){
   const g=`https://www.google.com/maps/dir/?api=1&destination=${ll[0]},${ll[1]}`, a=`https://maps.apple.com/?daddr=${ll[0]},${ll[1]}&q=${encodeURIComponent(name)}`;
   return `<div class="route"><a class="btn" href="${g}" target="_blank" rel="noopener">Прокласти маршрут</a><a class="alt" href="${a}" target="_blank" rel="noopener">або в Apple Картах</a></div>`;
 }
-// dark-theme colours for the Google map (light theme uses Google's own look)
-const DARK_MAP=[{elementType:'geometry',stylers:[{color:'#2b2b2b'}]},{elementType:'labels.text.fill',stylers:[{color:'#a0a0a0'}]},{elementType:'labels.text.stroke',stylers:[{color:'#2b2b2b'}]},
-  {featureType:'road',elementType:'geometry',stylers:[{color:'#3c3c3c'}]},{featureType:'road',elementType:'labels.icon',stylers:[{visibility:'off'}]},
-  {featureType:'water',elementType:'geometry',stylers:[{color:'#1b1b1b'}]},{featureType:'poi',stylers:[{visibility:'off'}]},{featureType:'transit',stylers:[{visibility:'off'}]},
-  {featureType:'administrative',elementType:'geometry.stroke',stylers:[{color:'#555555'}]}];
+const mapStyleUrl = () => 'https://tiles.openfreemap.org/styles/'+(document.documentElement.dataset.theme==='dark'?'dark':'liberty');
+// Ukrainian names first; where the map has none, the name used in that country
+const UK_NAME = ['coalesce',['get','name:uk'],['get','name']];
+// OpenFreeMap's dark map is almost black: use the same greys the site's dark map had
+function darkPaint(l){
+  const p={...l.paint}, src=l['source-layer'];
+  if (l.type==='background') p['background-color']='#2b2b2b';
+  else if (src==='water') p['fill-color']='#1b1b1b';
+  else if (src==='waterway') p['line-color']='#1b1b1b';
+  else if (src==='building'){ p['fill-color']='#323232'; p['fill-outline-color']='#3c3c3c'; }
+  else if (l.type==='fill' && !p['fill-pattern']) p['fill-color']='#2f2f2f';
+  else if (l.type==='line') p['line-color']=src==='boundary'?'#555555':/motorway|major/.test(l.id)?'#4a4a4a':'#3c3c3c';
+  else if (l.type==='symbol'){ p['text-color']='#a0a0a0'; p['text-halo-color']='#2b2b2b'; }
+  return {...l, paint:p};
+}
+function mapStyle(prev, style){
+  const dark=document.documentElement.dataset.theme==='dark';
+  return {...style, layers: style.layers.map(l=>{
+    if (JSON.stringify(l.layout?.['text-field']||'').includes('name')) l={...l, layout:{...l.layout, 'text-field':UK_NAME}};
+    return dark ? darkPaint(l) : l;
+  })};
+}
+// slide the map so that an opened popup is seen whole, below the title and the close button
+function showWhole(map, pop){
+  const p=pop.getElement().getBoundingClientRect(), b=map.getContainer().getBoundingClientRect();
+  const over=(lo,hi,min,max)=>lo<min?lo-min:hi>max?Math.min(hi-max,lo-min):0;
+  const x=over(p.left,p.right,b.left+12,b.right-12), y=over(p.top,p.bottom,b.top+64,b.bottom-36);
+  if (x||y) map.panBy([x,y], {duration:250});
+}
 function drawMap(id, big){
   const el=document.getElementById(id); if (!el) return;
   el.parentElement.querySelector('.mnote')?.remove();
-  if (MAPS.failed){ el.insertAdjacentHTML('afterend', `<div class="mnote">Карта Google не завантажилась.</div>`); return; }
-  if (!window.google?.maps) return; // the Google script is still loading; mapsReady() draws the map when it arrives
-  const dark=document.documentElement.dataset.theme==='dark', css=getComputedStyle(document.documentElement);
-  const map=new google.maps.Map(el, {disableDefaultUI:true, zoomControl:big, gestureHandling:big?'greedy':'none', keyboardShortcuts:big, clickableIcons:false,
-    styles:dark?DARK_MAP:null, backgroundColor:css.getPropertyValue('--card-2').trim()});
-  MAPS[id]=map;
+  const fail=()=>{ if(!el.parentElement?.querySelector('.mnote')) el.insertAdjacentHTML('afterend', `<div class="mnote">Карта не завантажилась.</div>`); };
+  if (MAPS.failed){ fail(); return; }
+  if (!window.maplibregl) return; // the map library is still loading; mapsReady() draws the map when it arrives
+  let m=MAPS[id];
+  // the page redraws its HTML on every filter click: move the live map into the new box instead of loading it again
+  if (m && !big){ if (m.box.parentElement!==el) el.replaceChildren(m.box); }
+  else {
+    m?.map.remove();
+    const box=document.createElement('div'); box.className='mbox'; el.replaceChildren(box);
+    try {
+      const map=new maplibregl.Map({container:box, center:[-20,46], zoom:0, interactive:big, attributionControl:false, dragRotate:false, pitchWithRotate:false,
+        locale:{'NavigationControl.ZoomIn':'Наблизити','NavigationControl.ZoomOut':'Віддалити','Popup.Close':'Закрити','AttributionControl.ToggleAttribution':'Джерела карти','Map.Title':'Карта подій'}});
+      map.touchZoomRotate.disableRotation();
+      map.addControl(new maplibregl.AttributionControl({compact:false}), big?'bottom-right':'top-right');
+      if (big) map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'bottom-right');
+      m=MAPS[id]={map, box, marks:[]};
+      map.on('style.load', ()=>{ m.ok=m.url; });
+      map.on('error', ()=>{ if (m.ok!==m.url) m.fail(); });
+    } catch { delete MAPS[id]; fail(); return; } // no WebGL
+  }
+  m.fail=fail;
+  if (m.url!==mapStyleUrl()){ m.url=mapStyleUrl(); m.map.setStyle(m.url, {diff:false, transformStyle:mapStyle}); }
+  m.map.resize();
   // one point per place; a place with several events lists them all
-  const pts=new Map();
+  const pts=new Map(), bounds=new maplibregl.LngLatBounds();
   onMap().forEach(it=>{ const ll=geoOf(it), k=ll.join(); if(!pts.has(k)) pts.set(k,{ll, items:[]}); pts.get(k).items.push(it); });
-  const blue=css.getPropertyValue('--blue').trim(), info=new google.maps.InfoWindow(), bounds=new google.maps.LatLngBounds();
+  m.marks.forEach(x=>x.remove()); m.marks=[];
   pts.forEach(({ll,items})=>{
-    const pos={lat:ll[0], lng:ll[1]}; bounds.extend(pos);
-    const mk=new google.maps.Marker({position:pos, map, clickable:big, title:big?items[0].place:'',
-      icon:{path:google.maps.SymbolPath.CIRCLE, scale:big?9:6, fillColor:blue, fillOpacity:1, strokeColor:'#ffffff', strokeWeight:2}});
-    if (big) mk.addListener('click', ()=>{ info.setContent(`<div class="pop">${items.map(it=>`<div class="pe"><span>${esc(whenShort(it))}</span><button type="button" data-act="open" data-i="${ITEMS.indexOf(it)}">${esc(it.title)}</button></div>`).join('')}<div class="place">${esc(items[0].place)}</div>${routeHTML(ll, items[0].place)}</div>`); info.open({map, anchor:mk}); });
+    const pos=[ll[1],ll[0]], dot=document.createElement(big?'button':'span'); bounds.extend(pos);
+    dot.className='dot'+(big?' big':'');
+    const mk=new maplibregl.Marker({element:dot}).setLngLat(pos);
+    if (big){
+      dot.type='button'; dot.title=items[0].place;
+      // our own click handler, one popup for the whole map
+      dot.addEventListener('click', e=>{
+        e.stopPropagation(); m.pop?.remove();
+        m.pop=new maplibregl.Popup({maxWidth:'min(360px,calc(100vw - 32px))', offset:12}).setLngLat(pos).setHTML(`<div class="pop">${items.map(it=>`<div class="pe"><span>${esc(whenShort(it))}</span><button type="button" data-act="open" data-i="${ITEMS.indexOf(it)}">${esc(it.title)}</button></div>`).join('')}<div class="place">${esc(items[0].place)}</div>${routeHTML(ll, items[0].place)}</div>`).addTo(m.map);
+        showWhole(m.map, m.pop);
+      });
+    }
+    mk.addTo(m.map); m.marks.push(mk);
+    if (big) dot.setAttribute('aria-label', items[0].place);
+    else { dot.removeAttribute('role'); dot.removeAttribute('aria-label'); dot.removeAttribute('tabindex'); dot.setAttribute('aria-hidden','true'); }
   });
-  if (pts.size){ const max=big?15:12;
-    map.fitBounds(bounds, big?60:18);
-    google.maps.event.addListenerOnce(map, 'idle', ()=>{ if (map.getZoom()>max) map.setZoom(max); }); }
-  else { map.setCenter({lat:46, lng:-20}); map.setZoom(1); }
+  if (pts.size) m.map.fitBounds(bounds, {padding:big?60:18, maxZoom:big?14:11, animate:false});
+  else m.map.jumpTo({center:[-20,46], zoom:0});
 }
 function redrawMaps(){ drawMap('mini',false); if(document.getElementById('map').open) drawMap('mbig',true); }
 function mapsReady(){ redrawMaps(); }
-// a refused key (wrong site) or a blocked script: say so on the map instead of leaving it blank
 function mapsFailed(){ MAPS.failed=true; redrawMaps(); }
-window.gm_authFailure=mapsFailed;
 function openMap(){
   const dlg=document.getElementById('map'), n=onMap().length;
   dlg.innerHTML=`<div class="mbox" id="mbig"></div><div class="mhead"><span>${n?`${n} ${nWord(n)} на карті`:'Немає подій із місцем на карті'}${S.d1!=null?' · '+dateLbl():''}</span></div><button class="x" data-act="close" aria-label="Закрити карту">×</button>`;
@@ -1683,7 +1741,7 @@ readHash();
 render();
 loadVideos();
 </script>
-<script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAUCJEthGNd07V8tRpr1XsNoNJWiWxC9G8&loading=async&callback=mapsReady&language=uk" onerror="mapsFailed()"></script>
+<script async src="/lib/maplibre-5.24.2/maplibre-gl.js" onload="mapsReady()" onerror="mapsFailed()"></script>
 <script>
 document.querySelectorAll('.strip .pause').forEach(function(b){b.addEventListener('click',function(){
 var on=b.closest('.strip').classList.toggle('paused');b.setAttribute('aria-pressed',on);b.textContent=on?'Далі':'Пауза';});});
