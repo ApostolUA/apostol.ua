@@ -441,7 +441,8 @@ const PLACES = {
   ca:{n:'Канада', c:{
     toronto:{n:'Торонто', p:{josaphat:'Катедра святого Йосафата', spp:'Святих апостолів Петра і Павла', illi:'Святого пророка Іллі', eparchy:'Торонтська єпархія', vocations:'Служіння покликань Торонтської єпархії', pokrova:'Покрови Пресвятої Богородиці', nicholas:'Святого Миколая', eucharist:'Пресвятої Євхаристії', dormition:'Успіння Пресвятої Богородиці (Bathurst)', demetrius:'Святого Димитрія, Етобіко', shepherd:'Христа Доброго Пастиря, Етобіко', volodymyr:'Святого Володимира, Торнгіл', joseph:'Святого Йосифа, Оквіл', pokrovab:'Покрови Пресвятої Богородиці, Берлінгтон', yuriya:'Святого Юрія, Ошава', masi:'Інститут Шептицького (MASI)', hromada:'Українська громада', other:'Інші храми'}},
     mississauga:{n:'Міссісага', p:{uspinnia:'Успіння Пресвятої Богородиці', hromada:'Українська громада'}},
-    winnipeg:{n:'Вінніпег', p:{cathedral:'Катедра святих Володимира й Ольги'}}}},
+    winnipeg:{n:'Вінніпег', p:{cathedral:'Катедра святих Володимира й Ольги'}},
+    richmond:{n:'Річмонд', p:{uspinnia:'Успіння Пресвятої Богородиці'}}}},
   it:{n:'Італія', c:{
     ferrara:{n:'Феррара', p:{estense:'Sala Estense'}}}}
 };
@@ -650,7 +651,19 @@ const ITEMS = [
    place:'Катедральний собор Преображення Христового, Коломия', src:['Коломийська єпархія УГКЦ','https://kolugcc.org.ua/yeparhialnyj-rizdvyanyj-festyval-oj-radujsya-zemle-vidbudetsya-3-sichnya/']},
   {d:'2026-12-28', t:'19:00', d2:'2027-01-10', path:['ua','lviv','eucharist'], topic:'Духовна музика', title:'Різдвяний фестиваль «Велика коляда»', img:'https://www.velykakoliada.org.ua/wp-content/uploads/2026/12/IMG_3105-706x1024.jpeg',
    text:'XXVIII фестиваль триває від 25 грудня й присвячений колядкам Південної України. Концерти до 9 січня: у будні о 19:00, у суботу й неділю о 15:00; 31 грудня та 5 січня концертів нема. Гала-концерт попередньо 10 січня о 17:00.',
-   place:'Храм Пресвятої Євхаристії (Домініканський собор), пл. Музейна, 3, Львів', src:['сайт фестивалю «Велика коляда»','https://www.velykakoliada.org.ua/rozklad-festyvaliu-3/']}
+   place:'Храм Пресвятої Євхаристії (Домініканський собор), пл. Музейна, 3, Львів', src:['сайт фестивалю «Велика коляда»','https://www.velykakoliada.org.ua/rozklad-festyvaliu-3/']},
+  {d:'2026-12-30', t:'19:00', path:['ca','richmond','uspinnia'], topic:'Духовна музика', title:'Український різдвяний концерт у Річмонді', img:'https://nweparchy.ca/wp-content/uploads/2026/12/richmond-christmas-concert-2026-poster-ukrainian.jpg',
+   text:'Колядки та щедрівки у виконанні хору «Мальви». Вхід вільний, після концерту — кава й частування в парафіяльній залі. Добровільні пожертви — на допомогу Україні: зимові продуктові набори й генератори. Довідки: byzchurch@gmail.com. Одне джерело.',
+   place:'Церква Успіння Пресвятої Богородиці, 8700 Railway Ave, Річмонд, Британська Колумбія', src:['Нью-Вестмінстерська єпархія УГКЦ','https://nweparchy.ca/2026/12/ukrainian-christmas-concert-richmond-2026/']},
+  {d:'2027-01-01', t:'10:00', path:['ca','toronto','illi'], topic:'Свята', title:'Обрізання Господнє в парафії святого Іллі',
+   text:'Четвер, 31 грудня: Вечірня о 17:00. П’ятниця, 1 січня: Утреня о 8:00, Божественна Літургія о 10:00, потім спільний обід — принесіть щось, чим поділитися. На богослужіннях буде о. Даниїл Галадза. Одне джерело.',
+   place:'Церква святого пророка Іллі, Бремптон, 10193 Heritage Rd', src:['розсилка парафії, 29.12.2026','https://www.saintelias.com/blog/2026/12/29/iqqqx7eds93jfprivt88c0yqomzs19']},
+  {d:'2027-01-01', t:'09:00', path:['ca','toronto','demetrius'], topic:'Богослужіння', title:'Літургії в перший день нового року',
+   text:'Божественна Літургія о 9:00 українською і об 11:00 англійською. Одне джерело.',
+   place:'Церква святого Димитрія, 135 La Rose Ave, Етобіко', src:['бюлетень парафії, 27.12.2026','https://stdemetriuschurch.com/bulletin/']},
+  {d:'2027-01-05', t:'18:30', path:['ca','toronto','demetrius'], topic:'Свята', title:'Щедрий Йорданський вечір у парафії святого Димитрія', img:'/img/events/sviat-vechir.jpg',
+   text:'Вечеря з колядками. Квитки: дорослі — $70, молодь 7–13 років — $40, діти до 6 років — безкоштовно; продаються в церковній залі після Літургій або в канцелярії впродовж тижня (1–3 січня зачинена). Телефон канцелярії: 416-244-5333. Одне джерело.',
+   place:'Зала церкви святого Димитрія, 135 La Rose Ave, Етобіко', src:['бюлетень парафії, 27.12.2026','https://stdemetriuschurch.com/bulletin/']}
 ].map(x => ({...x, date:new Date(x.d+'T12:00'), fut:new Date(x.d+'T12:00') >= TODAY}));
 
 /*VIDEOS*/let VID={"updated":"2026-12-27","topics":["Святе Письмо","Слово і благословення на день","Богослужіння","Подружжя і сім'я","Віра і життя","Книжки і видавництво","Музика і фільми","Новини"],"channels":{"apostol":{"n":"Місія «Апостол»","site":"https://apostol.ua/","yt":"https://www.youtube.com/@apostolua"},"apostoltv":{"n":"«Апостол ТВ»","site":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA","yt":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA"},"zhyve":{"n":"«Живе телебачення»","site":"https://zhyve.tv/","yt":"https://www.youtube.com/@ugcctv"},"obiednani-khvaloiu":{"n":"«Об'єднані хвалою»","site":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ","yt":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ"},"yak-maria":{"n":"Спільнота «Як Марія» (УГКЦ)","site":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ","yt":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ"},"galilea":{"n":"Спільнота «Галилея»","site":"https://galilea.com.ua/","yt":"https://www.youtube.com/channel/UCq_fRg_Jj_c_CqUBO8dg3ow"}},"videos":[],"n":2655};/*END VIDEOS*/
