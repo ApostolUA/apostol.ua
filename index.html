@@ -439,7 +439,7 @@ const WD = ['неділя','понеділок','вівторок','середа
 
 const PLACES = {
   ua:{n:'Україна', c:{
-    lviv:{n:'Львів', p:{yura:'Собор святого Юра', palomnyk:'Паломницький центр', ucu:'Український католицький університет', seminaria:'Духовна семінарія Святого Духа', svitlytsia:'Центр «Світлиця», Брюховичі', eucharist:'Храм Пресвятої Євхаристії'}},
+    lviv:{n:'Львів', p:{yura:'Собор святого Юра', palomnyk:'Паломницький центр', ucu:'Український католицький університет', seminaria:'Духовна семінарія Святого Духа', svitlytsia:'Центр «Світлиця», Брюховичі', eucharist:'Храм Пресвятої Євхаристії', galilea:'Спільнота «Галилея»'}},
     frankivsk:{n:'Івано-Франківськ', p:{katedra:'Катедра Воскресіння Христового', seminaria:'Івано-Франківська духовна семінарія', kdu:'Університет Короля Данила'}},
     pohonia:{n:'Погоня', p:{monastyr:'Погінський монастир'}},
     zarvanytsia:{n:'Зарваниця', p:{centr:'Марійський духовний центр'}},
@@ -703,6 +703,9 @@ const ITEMS = [
   {d:'2027-01-29', t:'17:00', d2:'2027-01-31', t2:'15:00', path:['it','roma','galilea'], topic:'Школа християнського життя', title:'Курс «Нове життя» в Римі', img:'https://bvclalhwxduqxxyizbmd.supabase.co/storage/v1/object/public/event-images/intake/975730fd-0cca-4fbd-a0ab-49d314e4c91f/1798614095416.jpg',
    text:'Курс спільноти «Галилея» для всіх, хто шукає Бога і хоче з Ним зустрітися. Початок у п’ятницю о 17:00, завершення в неділю о 15:00. Реєстрація — на сторінці події. Одне джерело.',
    place:'Via Cassia, 1826, 00123 Рим, Італія', src:['Галилея','https://galilea.com.ua/events/4bcbc021-8353-45c2-a5da-d60bd4939c4e']},
+  {d:'2027-01-26', t:'19:00', d2:'2027-03-09', path:['ua','lviv','galilea'], topic:'Спільноти', title:'«РУАХ»: онлайн-курс для молоді 14–28 років', img:'https://bvclalhwxduqxxyizbmd.supabase.co/storage/v1/object/public/event-images/66800f4c-aba6-46e6-ade6-e886a5cf228f/1794254048694.jpg',
+   text:'Тринадцять зустрічей у Zoom щовівторка і щочетверга о 19:00: чи існує Бог, чому триває війна, навіщо помер Ісус. Щоразу новий спікер і малі групи, наприкінці — «Weekend Святого Духа» наживо. Часовий пояс уточнюйте в організатора. Одне джерело.',
+   place:'Онлайн, Zoom', cost:'безплатно; добровільна пожертва 100 грн', form:'https://galilea.com.ua/events/66800f4c-aba6-46e6-ade6-e886a5cf228f/register', src:['Галилея','https://galilea.com.ua/events/66800f4c-aba6-46e6-ade6-e886a5cf228f']},
 ].map(x => ({...x, date:new Date(x.d+'T12:00'), fut:new Date(x.d+'T12:00') >= TODAY}));
 
 /*VIDEOS*/let VID={"updated":"2026-12-30","topics":["Святе Письмо","Слово і благословення на день","Богослужіння","Подружжя і сім'я","Віра і життя","Книжки і видавництво","Музика і фільми","Новини"],"channels":{"apostol":{"n":"Місія «Апостол»","site":"https://apostol.ua/","yt":"https://www.youtube.com/@apostolua"},"apostoltv":{"n":"«Апостол ТВ»","site":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA","yt":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA"},"zhyve":{"n":"«Живе телебачення»","site":"https://zhyve.tv/","yt":"https://www.youtube.com/@ugcctv"},"obiednani-khvaloiu":{"n":"«Об'єднані хвалою»","site":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ","yt":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ"},"yak-maria":{"n":"Спільнота «Як Марія» (УГКЦ)","site":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ","yt":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ"},"galilea":{"n":"Спільнота «Галилея»","site":"https://galilea.com.ua/","yt":"https://www.youtube.com/channel/UCq_fRg_Jj_c_CqUBO8dg3ow"}},"videos":[],"n":2664};/*END VIDEOS*/
