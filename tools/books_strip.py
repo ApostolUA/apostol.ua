@@ -48,11 +48,11 @@ def strip_html():
             src = f'/img/books/{e(b["slug"])}.png?v={int(f.stat().st_mtime)}'
             alt = "" if copy else f'Обкладинка книжки «{e(b["title"])}»'
             extra = ' aria-hidden="true" tabindex="-1"' if copy else ""
-            out.append(f'<a href="{e(b["url"])}"{extra}><img src="{src}" width="{b["w"]}" height="{b["h"]}" alt="{alt}" loading="lazy"></a>')
+            out.append(f'<a href="{e(b["url"])}" target="_blank" rel="noopener"{extra}><img src="{src}" width="{b["w"]}" height="{b["h"]}" alt="{alt}" loading="lazy"></a>')
         return "".join(out)
 
     return ('<aside class="strip" aria-label="Книжки крамниці «Апостол»"><div class="head">'
             '<span><span class="eyebrow">Крамниця «Апостол»</span><b>Книжки, що плекають віру</b></span>'
             '<span class="acts"><button class="pause" type="button" aria-pressed="false">Пауза</button>'
-            f'<a class="cta" href="{e(d["shop"])}">Усі книжки →</a></span></div>'
+            f'<a class="cta" href="{e(d["shop"])}" target="_blank" rel="noopener">Усі книжки →</a></span></div>'
             f'<div class="run"><div class="track">{run(False)}{run(True)}</div></div></aside>')
