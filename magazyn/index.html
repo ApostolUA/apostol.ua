@@ -55,6 +55,7 @@ a{color:var(--blue)}button,input,select{font:inherit;color:inherit}h1,h2,h3,p{ma
 .chk{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:32px}.chk input{width:17px;height:17px;accent-color:var(--blue)}
 .top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:16px}.top .n{color:var(--muted)}.top select{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;min-height:40px}
 .fbtn{display:none}.more{display:flex;justify-content:center;margin-top:30px}.empty{padding:40px 0;color:var(--muted);display:grid;gap:12px;justify-items:start}
+.gate{max-width:380px;margin:9vh auto 14vh;display:grid;gap:14px}.gate h1{font-size:26px;font-weight:800}.gate p{color:var(--muted)}.gate input{padding:13px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}.gate .btn{min-height:48px;font-size:16px}.gate .bad{color:var(--sale);font-weight:600}
 .crumb{display:inline-block;margin:8px 0 18px;font-weight:600;font-size:14px;text-decoration:none}
 .one{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:44px;align-items:start;margin-bottom:44px}
 .big{position:sticky;top:16px}.big .cv{aspect-ratio:1;padding:9%}.big .cv.photo{padding:0}.ths{display:flex;gap:8px;margin-top:10px}.ths button{width:64px;height:64px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px;cursor:pointer}.ths button[aria-pressed="true"]{border:2px solid var(--blue)}.ths img{width:100%;height:100%;object-fit:contain}
@@ -135,7 +136,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a'); if(!
 document.addEventListener('input',e=>{if(e.target.id==='q')set({q:e.target.value.trim()});});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='sort')set({sort:t.value});if(t.id==='sale')set({sale:t.checked});if(t.id==='out')set({out:t.checked});});
 document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
-fetch(DATA+'catalog.json').then(r=>{if(!r.ok)throw new Error('catalog '+r.status);return r.json();}).then(d=>{C=d;BY={};C.items.forEach((b,i)=>{b.r=i;b.x=norm([b.t,b.a,b.v,C.cats[b.c-1],...b.h].join(' '));BY[b.u]=b;});addEventListener('hashchange',route);route();}).catch(fail);
+const open=()=>fetch(DATA+'catalog.json').then(r=>{if(!r.ok)throw new Error('catalog '+r.status);return r.json();}).then(d=>{C=d;BY={};C.items.forEach((b,i)=>{b.r=i;b.x=norm([b.t,b.a,b.v,C.cats[b.c-1],...b.h].join(' '));BY[b.u]=b;});addEventListener('hashchange',route);route();}).catch(fail);
+// Поки магазин тестують менеджери, вхід за паролем. Це завіса від випадкових покупців, а не захист: товари й так відкриті в shop.apostol.ua.
+// Щоб відкрити магазин для всіх, приберіть цей блок і лишіть один виклик open().
+const LOCK='09156d293ab7700a48b4dfb8ecea86ff3fc29924c971d26a55c2a16016a16081', sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('magazyn:'+t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+if(localStorage.getItem('magazyn')===LOCK)open();
+else{app.innerHTML='<form class="gate"><h1>Магазин тестується</h1><p>Скоро відкриємо для всіх. Якщо ви з команди «Апостола», введіть пароль.</p><label class="sr" for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password" placeholder="Пароль" required><button class="btn">Увійти</button><p class="bad" role="alert" hidden>Пароль не підходить.</p><a href="https://shop.apostol.ua/">Купити книжки можна в shop.apostol.ua</a></form>';
+$('.gate').addEventListener('submit',async e=>{e.preventDefault();const h=await sha($('#pw').value.trim());if(h===LOCK){localStorage.setItem('magazyn',h);open();}else{$('.bad').hidden=false;$('#pw').select();}});}
 </script>
 </body>
 </html>
