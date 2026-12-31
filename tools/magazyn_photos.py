@@ -77,12 +77,17 @@ def cut(im):
 
 
 def clear_white(im):
-    """Робить прозорим майже білий фон, що тягнеться від країв: інакше на поличці видно блідий прямокутник фотографії."""
+    """Робить прозорим майже білий фон, що тягнеться від країв: інакше на поличці видно блідий прямокутник фотографії.
+    Вищерблені краї білих обкладинок потім загладжує, щоб тінь від книжки була рівною."""
     from skimage.measure import label
+    from skimage.morphology import disk
+    from scipy import ndimage as nd
     a = np.asarray(im.convert('RGBA')).copy()
     parts = label((a[..., :3].min(2) >= 232) | (a[..., 3] < 16))
     edge = np.unique(np.concatenate([parts[0], parts[-1], parts[:, 0], parts[:, -1]]))
-    a[np.isin(parts, edge[edge > 0]), 3] = 0
+    book = np.pad(~np.isin(parts, edge[edge > 0]), 16)
+    book = nd.binary_fill_holes(nd.binary_closing(book, disk(12)))[16:-16, 16:-16]
+    a[..., 3] = np.minimum(a[..., 3], nd.gaussian_filter(book.astype(float), 0.7) * 255)
     return Image.fromarray(a)
 
 
