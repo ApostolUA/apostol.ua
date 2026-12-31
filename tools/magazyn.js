@@ -1,6 +1,7 @@
 // Збирає товари зі shop.apostol.ua для дзеркального магазину (magazyn/).
 // Запуск:  node tools/magazyn.js <тека> products   зібрати сторінки товарів (≈25 хв, робить паузи, щоб не навантажувати крамницю)
 //          node tools/magazyn.js <тека> themes     зібрати, які товари в яких темах
+//          python3 tools/magazyn_photos.py <тека>     підготувати обкладинки в img/shop/ (після products)
 //          node tools/magazyn.js <тека> build      зробити data/shop/catalog.json і data/shop/info/*.json
 // Потрібен Playwright: крамниця віддає сторінки лише справжньому браузеру. Нічого в крамниці не змінює.
 const fs = require('fs'), path = require('path');
@@ -22,6 +23,7 @@ function parse(u) { // виконується в браузері, на стор
     return { u, t: tx(d.querySelector('h1')), sku: at(q('[itemprop=sku][content]'), 'content'), price: +at(q('[itemprop=price][content]'), 'content') || 0,
       old: parseFloat(tx(q('.product-price__old-price')).replace(/\s/g, '')) || 0, st: tx(d.querySelector('.product-header__availability')),
       cat: [...d.querySelectorAll('main .breadcrumbs a')].slice(2, 3).map(a => [tx(a), at(a, 'href')])[0] || [],
+      pdf: at(q('iframe[src*="drive.google.com/file/"]'), 'src') || '', // уривок «зазирнути всередину»
       imgs: [...new Set([...d.querySelectorAll('main .gallery__photo-img')].map(i => at(i, 'src') || at(i, 'data-src')))].slice(0, 8), f,
       desc: de ? [...de.querySelectorAll('p,li,h2,h3,h4')].filter(e => !e.querySelector('p,li')).map(tx).filter(Boolean).join('\n') || tx(de) : '' };
   });
@@ -62,19 +64,21 @@ async function collect() {
 function build() {
   const slug = u => u.replace(SHOP, '').replace(/\/$/, ''), themes = read('themes.jsonl'), inTheme = {};
   for (const t of themes) for (const u of t.cards) (inTheme[slug(u)] ||= []).push(THEMES[t.slug]);
-  const cats = [], info = {}, bad = [];
+  const cats = [], info = {}, bad = [], look = Object.fromEntries(read('photos.jsonl').map(x => [x.u, x]));
   const items = read('products.jsonl').flatMap(x => {
     const u = slug(x.u);
     if (x.status) { bad.push(u + ': сторінка ' + x.status); return []; }
     if (!x.t || !x.price || !x.imgs.length || !x.cat[0]) { bad.push(u + ': бракує назви, ціни, фото або розділу'); return []; }
     if (!cats.includes(x.cat[0])) cats.push(x.cat[0]);
-    const k = (parseInt(require('crypto').createHash('md5').update(u).digest('hex').slice(0, 2), 16) % 32).toString(), pic = i => i.replace(/^(https:\/\/shop\.apostol\.ua)?\/content\/images\//, ''), imgs = x.imgs.map(pic);
+    const l = look[x.u]; if (!l) { bad.push(u + ': обкладинку не підготовлено'); return []; }
+    const k = (parseInt(require('crypto').createHash('md5').update(u).digest('hex').slice(0, 2), 16) % 32).toString(), pic = i => i.replace(/^(https:\/\/shop\.apostol\.ua)?\/content\/images\//, ''), imgs = x.imgs.map(pic); imgs[0] = '/img/shop/' + l.file; // перше фото своє, підготовлене; решта з крамниці
     const { 'Автор': a1, 'Автор і упорядник': a2, 'Упорядник': a3, 'Видавець': v } = x.f, a = a1 || a2 || a3;
     (info[k] ||= {})[u] = { d: x.desc.split('\n').filter(Boolean), f: x.f, i: imgs };
+    if (x.pdf) { if (/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/.test(x.pdf)) info[k][u].pdf = x.pdf; else bad.push(u + ': дивна адреса уривка ' + x.pdf); }
     const b = { u, t: x.t, p: x.price, c: cats.indexOf(x.cat[0]) + 1, h: inTheme[u] || [], i: imgs[0], k };
     if (a) b.a = a; if (v) b.v = v.replace(/"/g, ''); if (x.old > x.price) b.o = x.old;
     if (x.st !== 'В наявності') b.s = x.st === 'Очікується' ? 2 : 1;
-    if (/вервиц|браслет|брелк/i.test(x.cat[0])) b.ph = 1;
+    if (l.ph) b.ph = 1;
     return [b];
   });
   const rank = b => (b.h.includes('Хіти') ? 0 : b.h.includes('Новинки') ? 1 : 2);
@@ -83,6 +87,6 @@ function build() {
   const used = Object.values(THEMES).filter(t => items.some(b => !b.s && b.h.includes(t)));
   fs.writeFileSync(OUT + 'catalog.json', JSON.stringify({ made: new Date().toISOString().slice(0, 10), cats, themes: used, items }));
   for (const k in info) fs.writeFileSync(OUT + 'info/' + k + '.json', JSON.stringify(info[k]));
-  console.log('товарів', items.length, 'у наявності', items.filter(b => !b.s).length, 'зі знижкою', items.filter(b => b.o).length, cats, used); if (bad.length) console.log('НЕ ввійшли:\n' + bad.join('\n'));
+  console.log('товарів', items.length, 'у наявності', items.filter(b => !b.s).length, 'зі знижкою', items.filter(b => b.o).length, 'з уривком', Object.values(info).flatMap(Object.values).filter(d => d.pdf).length, cats, used); if (bad.length) console.log('НЕ ввійшли:\n' + bad.join('\n'));
 }
 (mode === 'build' ? Promise.resolve().then(build) : collect()).catch(e => { console.error(e); process.exit(1); });
