@@ -29,7 +29,7 @@ a{color:var(--blue)}button,input,select{font:inherit;color:inherit}h1,h2,h3,p{ma
 .btn:hover{filter:brightness(1.08)}.btn.ghost{background:var(--card-2);color:var(--fg)}
 .search{position:relative;margin-block:8px 16px}
 .search input{width:100%;padding:13px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
-.themes{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:2px;margin-bottom:28px}
+.themes{display:flex;flex-wrap:wrap;gap:8px;scrollbar-width:none;padding-block:2px;margin-bottom:28px}
 .themes button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px;cursor:pointer}
 .themes button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
 .shelf{margin-bottom:34px}
@@ -53,7 +53,8 @@ a{color:var(--blue)}button,input,select{font:inherit;color:inherit}h1,h2,h3,p{ma
 .opts{display:flex;flex-direction:column}.opts button{display:flex;gap:10px;justify-content:space-between;text-align:left;border:0;background:none;padding:6px 0;cursor:pointer;font-size:14.5px;line-height:1.35}
 .opts button span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}.opts button[aria-pressed="true"]{color:var(--blue);font-weight:700}
 .chk{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:32px}.chk input{width:17px;height:17px;accent-color:var(--blue)}
-.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:16px}.top .n{color:var(--muted)}.top select{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;min-height:40px}
+.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:16px}.top .n{color:var(--muted)}.top .sel{margin-left:auto;position:relative}.top select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 38px 8px 14px;min-height:40px;cursor:pointer}
+.top .sel::after{content:"";position:absolute;right:15px;top:50%;width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .fbtn{display:none}.more{display:flex;justify-content:center;margin-top:30px}.empty{padding:40px 0;color:var(--muted);display:grid;gap:12px;justify-items:start}
 .gate{max-width:380px;margin:9vh auto 14vh;display:grid;gap:14px}.gate h1{font-size:26px;font-weight:800}.gate p{color:var(--muted)}.gate input{padding:13px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}.gate .btn{min-height:48px;font-size:16px}.gate .bad{color:var(--sale);font-weight:600}
 .crumb{display:inline-block;margin:8px 0 18px;font-weight:600;font-size:14px;text-decoration:none}
@@ -69,7 +70,7 @@ dl{margin:28px 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);
 footer{border-top:1px solid var(--line);padding-block:24px 40px;color:var(--muted);font-size:14px}footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px}footer a{color:inherit}
 @media (max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.row{grid-auto-columns:28%}.cat{grid-template-columns:200px minmax(0,1fr);gap:26px}.one{gap:28px}}
 @media (max-width:680px){.logo{font-size:22px}.here{font-size:15px;padding-left:10px}.bar .wrap{gap:10px}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}.row{grid-auto-columns:40%;gap:14px}.themes,.row{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}.row{grid-auto-columns:40%;gap:14px}.themes{flex-wrap:nowrap;overflow-x:auto}.themes,.row{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px}
 .cat{grid-template-columns:minmax(0,1fr);gap:0}.side{position:static;max-height:none;display:none;margin-bottom:20px}.side.open{display:flex}.fbtn{display:inline-flex}.opts button{padding:9px 0}
 .one{grid-template-columns:minmax(0,1fr);gap:20px}.big{position:static}.buy .btn{flex:1}}
 @media (prefers-reduced-motion:reduce){.cv img{transition:none}}
@@ -97,13 +98,14 @@ const shelf=(h,list,act)=>list.length?`<section class="shelf"><div class="sh"><h
 function drawHome(){
   document.title='Магазин «Апостол» · apostol.ua';
   app.innerHTML=`<h1 class="sr">Магазин «Апостол»</h1><div class="search"><label class="sr" for="q">Пошук у магазині</label><input id="q" type="search" placeholder="Назва, автор або тема" value="${esc(F.q)}" autocomplete="off"></div><div class="themes" role="group" aria-label="Теми">${C.themes.map(t=>`<button type="button" data-theme="${esc(t)}">${esc(t)}</button>`).join('')}</div><div id="shelves"></div>
-  <section class="cat"><aside class="side" id="side"></aside><div><div class="top"><h2 id="h"></h2><span class="n" id="cnt" aria-live="polite"></span><button class="btn ghost fbtn" type="button" id="fbtn" aria-expanded="false" aria-controls="side">Розділи й фільтри</button><label class="sr" for="sort">Порядок</label><select id="sort"><option value="pop">Спершу популярні</option><option value="cheap">Спершу дешевші</option><option value="dear">Спершу дорожчі</option><option value="name">За назвою</option></select></div><div id="list"></div></div></section>`;
+  <section class="cat"><aside class="side" id="side"></aside><div><div class="top"><h2 id="h"></h2><span class="n" id="cnt" aria-live="polite"></span><button class="btn ghost fbtn" type="button" id="fbtn" aria-expanded="false" aria-controls="side">Розділи й фільтри</button><label class="sr" for="sort">Порядок</label><span class="sel"><select id="sort"><option value="pop">Спершу популярні</option><option value="cheap">Спершу дешевші</option><option value="dear">Спершу дорожчі</option><option value="name">За назвою</option></select></span></div><div id="list"></div></div></section>`;
   $('#sort').value=F.sort; drawList();
 }
 function drawList(){
   const r=found(), av=C.items.filter(b=>!b.s);
   $('#shelves').innerHTML=idle()?shelf('Новинки',av.filter(b=>b.h.includes('Новинки')),'data-theme="Новинки"')+shelf('Зі знижкою',av.filter(b=>b.o).sort((a,b)=>b.p/b.o<a.p/a.o?1:-1),'data-sale')+shelf('Хіти продажу',av.filter(b=>b.h.includes('Хіти')),'data-theme="Хіти"'):'';
   document.querySelectorAll('.themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===F.theme));
+  document.querySelector('.themes [aria-pressed="true"]')?.scrollIntoView({block:'nearest',inline:'center'});
   $('#side').innerHTML=`<div><p class="cap">Розділ</p><div class="opts"><button type="button" data-cat="" aria-pressed="${!F.cat}"><span>Усі товари</span><span>${C.items.filter(b=>match(b,'cat')).length}</span></button>${C.cats.map((c,i)=>{const n=C.items.filter(b=>b.c===i+1&&match(b,'cat')).length;return n||+F.cat===i+1?`<button type="button" data-cat="${i+1}" aria-pressed="${+F.cat===i+1}"><span>${esc(c)}</span><span>${n}</span></button>`:'';}).join('')}</div></div><div><label class="chk"><input type="checkbox" id="sale"${F.sale?' checked':''}>Лише зі знижкою</label><label class="chk"><input type="checkbox" id="out"${F.out?' checked':''}>Показати й ті, яких немає</label></div>${idle()&&!F.out?'':'<button type="button" class="link" data-reset style="text-align:left">Скинути фільтри</button>'}`;
   $('#h').textContent=F.q?'Знайдено':F.cat?C.cats[F.cat-1]:F.theme||(F.sale?'Зі знижкою':'Усі товари'); $('#cnt').textContent=many(r.length,'товар','товари','товарів');
   $('#list').innerHTML=r.length?`<div class="grid">${r.slice(0,F.n).map(card).join('')}</div>${r.length>F.n?`<div class="more"><button class="btn ghost" type="button" data-more>Показати ще ${Math.min(STEP,r.length-F.n)}</button></div>`:''}`:`<div class="empty"><p>За цим запитом у наявності нічого немає.</p>${F.out?'':'<button class="btn ghost" type="button" data-out>Пошукати й серед тих, яких немає</button>'}</div>`;
