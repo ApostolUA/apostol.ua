@@ -985,7 +985,15 @@ function startPlayer(id, box){
     const showFull=on=>{ bFull.innerHTML=on?Y_ICO.small:Y_ICO.full; bFull.setAttribute('aria-label', on?'Вийти з повного екрана':'На весь екран'); };
     root.addEventListener('fullscreenchange', ()=>showFull(!!document.fullscreenElement));
     bFull.addEventListener('click', ()=>{
-      if(!root.requestFullscreen) return showFull(root.classList.toggle('big'));
+      if(!root.requestFullscreen){
+        const big=root.classList.toggle('big'); showFull(big);
+        // Safari keeps its bars black after a fixed black player; edge strips in the page colour, shown for a moment, reset them
+        if(!big) for(const edge of ['top','bottom']){
+          const d=document.createElement('div');
+          d.style.cssText=`position:fixed;left:0;right:0;${edge}:0;height:60px;background:var(--bg);z-index:3000;pointer-events:none`;
+          document.body.append(d); setTimeout(()=>d.remove(), 400);
+        }
+        return; }
       document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen(); });
   }, plain);
 }
