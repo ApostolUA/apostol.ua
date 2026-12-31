@@ -712,7 +712,7 @@ const ITEMS = [
 ].map(x => ({...x, date:new Date(x.d+'T12:00'), fut:new Date(x.d+'T12:00') >= TODAY}));
 
 /*VIDEOS*/let VID={"updated":"2026-12-30","topics":["Святе Письмо","Слово і благословення на день","Богослужіння","Подружжя і сім'я","Віра і життя","Книжки і видавництво","Музика і фільми","Новини"],"channels":{"apostol":{"n":"Місія «Апостол»","site":"https://apostol.ua/","yt":"https://www.youtube.com/@apostolua"},"apostoltv":{"n":"«Апостол ТВ»","site":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA","yt":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA"},"zhyve":{"n":"«Живе телебачення»","site":"https://zhyve.tv/","yt":"https://www.youtube.com/@ugcctv"},"obiednani-khvaloiu":{"n":"«Об'єднані хвалою»","site":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ","yt":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ"},"yak-maria":{"n":"Спільнота «Як Марія» (УГКЦ)","site":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ","yt":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ"},"galilea":{"n":"Спільнота «Галилея»","site":"https://galilea.com.ua/","yt":"https://www.youtube.com/channel/UCq_fRg_Jj_c_CqUBO8dg3ow"}},"videos":[],"n":2664};/*END VIDEOS*/
-const S = {v:null, vid:false, vTopics:new Set(), vPls:new Set(), vChs:new Set(), vOld:false, vN:24, path:[], d1:null, d2:null, calM:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), fut:true, past:false, lit:false, litN:7, litView:'days', langs:new Set(['u','e','x']), topics:new Set(), q:'', whereQ:'', whereOpen:false, side:false};
+const S = {v:null, vid:false, vTopics:new Set(), vPls:new Set(), vChs:new Set(), vOld:false, vN:24, path:[], d1:null, d2:null, calM:new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), fut:true, past:false, lit:false, dayN:7, litView:'days', langs:new Set(['u','e','x']), topics:new Set(), q:'', whereQ:'', whereOpen:false, side:false};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // whole calendar days from today (items carry a noon time, so compare midnights)
 // the year is shown only for dates outside the current year
@@ -777,11 +777,13 @@ function litMatch(l, skip){
   }
   return true;
 }
-// every Liturgy in the next S.litN days, day by day and by the hour
+// «Анонси», «Новини» and «Літургії» open with 7 days, this button under the list adds 7 more (S.dayN)
+const moreDays = n => `<button type="button" class="btn ghost vmore" data-act="dmore">Показати більше${n?` (${n})`:''}</button>`;
+// every Liturgy in the next S.dayN days, day by day and by the hour
 function litDays(){
   const toMin = t => { const [h,m]=t.split(':'); return h*60 + +m; };
   const out=[];
-  for (let k=0; k<S.litN; k++){
+  for (let k=0; k<S.dayN; k++){
     const d=new Date(TODAY); d.setDate(d.getDate()+k);
     const rows=[];
     LIT.filter(l=>litMatch(l)).forEach(l=>l.r.forEach(([w,t,lang,note])=>{ if (w.includes(d.getDay()) && langOn(lang)) rows.push({l,t,lang,note}); }));
@@ -808,11 +810,11 @@ function litHTML(){
   const ds=litDays();
   const views=`<div class="seg" role="group" aria-label="Як показати">`+[['days','По днях'],['parish','По парафіях']].map(([k,l])=>`<button data-act="litview" data-k="${k}" aria-pressed="${S.litView===k}">${l}</button>`).join('')+`</div>`;
   if (S.litView==='parish') return litCardsHTML(views);
-  const head=`<div class="sec-h"><h2>Літургії на 7 днів</h2>${views}</div>`;
+  const head=`<div class="sec-h"><h2>Літургії${S.dayN===7?' на 7 днів':''}</h2>${views}</div>`;
   if (!ds.length) return `<section>${head}<div class="none">За цими фільтрами Літургій немає. Спробуйте інше місце або мову.</div></section>`;
   return `<section>${head}<div class="list">`+ds.map(([d,rows])=>(days(d)===0?`<div class="today"><b><i></i>${todayStr}</b></div>`:`<div class="today day"><b>${dayLabel(d)}</b></div>`)
     +rows.map(({l,t,lang,note})=>`<div class="lrow"><div class="tm">${t}</div><div style="min-width:0"><h4>${esc(litName(l))}${note?` <span class="pl">· ${esc(note)}</span>`:''}</h4><div class="pl">${esc(l.a)} · <a href="${l.src[1]}" target="_blank" rel="noopener">${esc(l.src[0])}</a></div></div>${LANG[lang]?`<span class="lng${lang==='e'?' en':''}">${LANG[lang]}</span>`:''}</div>`).join('')).join('')
-    +`</div></section>`;
+    +`</div>${moreDays()}</section>`;
 }
 const sameP = p => p.length===S.path.length && p.every((k,i)=>S.path[i]===k);
 
@@ -976,7 +978,7 @@ function vpageHTML(v){
    +(more.length?`<section class="vmore-s"><div class="sec-h"><h2>${v.pl?'Ще з добірки «'+esc(v.pl)+'»':'Ще на тему «'+esc(v.topic)+'»'}</h2></div><div class="vgrid">`+more.map(x=>`<a class="vcard" href="#video/${x.id}">${vthumb(x)}<h4>${esc(x.t)}</h4><span class="pl">${esc(chName(x))} · ${vidDate(x.d)}</span></a>`).join('')+`</div></section>`:'');
 }
 // the tab and filters survive a page refresh; kept for this browser tab only, so a new visit starts clean
-const KEEP=['vid','vOld','vN','path','d1','d2','fut','past','lit','litN','litView','q'], KEEP_SETS=['vTopics','vPls','vChs','langs','topics'];
+const KEEP=['vid','vOld','vN','path','d1','d2','fut','past','lit','dayN','litView','q'], KEEP_SETS=['vTopics','vPls','vChs','langs','topics'];
 function saveState(){
   const o={day:+TODAY, calM:+S.calM}; KEEP.forEach(k=>o[k]=S[k]); KEEP_SETS.forEach(k=>o[k]=[...S[k]]);
   try { sessionStorage.setItem('apostol-state', JSON.stringify(o)); } catch(e){}
@@ -1123,9 +1125,11 @@ function page(){
   else {
     // the title shares a row with the first date line (promoted cards, when there are any, stand above the dates)
     const sec = (h, items) => {
-      const h2=`<h2>${h}</h2>`, promo=items.filter(i=>i.promo).map(evHTML).join(''), rest=items.filter(i=>!i.promo);
+      const h2=`<h2>${h}</h2>`, promo=items.filter(i=>i.promo).map(evHTML).join(''), all=items.filter(i=>!i.promo);
+      // only dates that have something count, so the list never opens empty
+      const dates=[...new Set(all.map(i=>i.date.toDateString()))].slice(0,S.dayN), rest=all.filter(i=>dates.includes(i.date.toDateString())), hidden=all.length-rest.length;
       const dated=(rest.some(i=>days(i.date)===0)?`<div class="today"><b><i></i>${todayStr}</b></div>`:'')+byDay(rest);
-      return `<section><div class="list">${promo ? `<div class="today">${h2}</div>`+promo+dated : dated.replace('<b>', h2+'<b>')}</div></section>`;
+      return `<section><div class="list">${promo ? `<div class="today">${h2}</div>`+promo+dated : dated.replace('<b>', h2+'<b>')}</div>${hidden?moreDays(hidden):''}</section>`;
     };
     if (L.fut.length) feed += sec('Анонси', L.fut)+(L.past.length?'<div id="strip-slot"></div>':'');
     if (L.past.length) feed += sec('Новини', L.past);
@@ -1153,7 +1157,8 @@ function render(){
   placeStrip(stripT);
   drawMap('mini', false);
   if (refocus){ const q=document.getElementById(refocus); q.focus(); q.setSelectionRange(pos,pos); }
-  else if (sel){ try { document.querySelector('#app '+sel)?.focus(); } catch(e){} }
+  // «Показати більше» moves down past the new days: stay where the reader was
+  else if (sel){ try { document.querySelector('#app '+sel)?.focus({preventScroll:a.dataset.act==='dmore'}); } catch(e){} }
 }
 
 
@@ -1725,11 +1730,12 @@ document.addEventListener('click', e=>{
     // first click picks a day, a second click on another day makes a range, a click on the picked day clears it
     if (S.d1==null || S.d2!=null) { S.d1=n; S.d2=null; } else if (n===S.d1) S.d1=null; else { S.d2=Math.max(n,S.d1); S.d1=Math.min(n,S.d1); } }
   else if (act==='calm'){ S.calM=new Date(S.calM.getFullYear(), S.calM.getMonth()+ +b.dataset.k, 1); }
-  else if (act==='kind'){ const k=b.dataset.k; S.lit=k==='lit'; S.vid=k==='vid'; S.vN=24; if(!S.lit&&!S.vid){ S.fut=k!=='past'; S.past=k!=='fut'; } }
+  else if (act==='kind'){ const k=b.dataset.k; S.lit=k==='lit'; S.vid=k==='vid'; S.vN=24; S.dayN=7; if(!S.lit&&!S.vid){ S.fut=k!=='past'; S.past=k!=='fut'; } }
   else if (act==='vsort'){ S.vOld=b.dataset.k==='old'; S.vN=24; }
   else if (act==='vmore'){ S.vN+=24; }
+  else if (act==='dmore'){ S.dayN+=7; }
   else if (act==='litview'){ S.litView=b.dataset.k; }
-  else if (act==='reset'){ S.path=[]; S.topics.clear(); S.d1=S.d2=null; S.fut=true; S.past=false; S.q=''; S.lit=false; S.vid=false; S.vTopics.clear(); S.vPls.clear(); S.vChs.clear(); S.vOld=false; S.vN=24; S.litN=7; S.litView='days'; S.langs=new Set(['u','e','x']); }
+  else if (act==='reset'){ S.path=[]; S.topics.clear(); S.d1=S.d2=null; S.fut=true; S.past=false; S.q=''; S.lit=false; S.vid=false; S.vTopics.clear(); S.vPls.clear(); S.vChs.clear(); S.vOld=false; S.vN=24; S.dayN=7; S.litView='days'; S.langs=new Set(['u','e','x']); }
   else if (act==='side'){ S.side=!S.side; }
   else if (act==='showres'){ S.side=false; render(); document.querySelector('.feed').scrollIntoView({block:'start'}); return; }
   else if (act==='unchip'){ const c=b.dataset.c; if(c==='path')S.path=[]; else if(c==='q')S.q=''; else if(c==='date')S.d1=S.d2=null; else S.topics.delete(c.slice(2)); }
