@@ -148,32 +148,39 @@ def stand(cover, hard, pages, H=640, yaw=28):
     """Пласка обкладинка -> книжка, що стоїть. Кут і висота в усіх однакові; малюнок не змінюється, міняється лише перспектива.
     Тверда обкладинка має товстий корінець, м'яка тонший (за кількістю сторінок), книжечка на скобі лише згин."""
     from PIL import ImageDraw, ImageFilter, ImageChops
-    c = cover.convert('RGB'); W = round(H * c.size[0] / c.size[1]); c = c.resize((W, H), Image.LANCZOS)
+    c = cover.convert('RGB'); a = np.asarray(c).min(2)
+    if a[:, :3].mean() < 245 and a[:, -3:].mean() < 245:                                             # білі поля лише згори і знизу: це поля картинки, а не обкладинка
+        rows = np.where(a.min(1) < 250)[0]; c = c.crop((0, rows[0], c.size[0], rows[-1] + 1))
+    W = round(H * c.size[0] / c.size[1]); c = c.resize((W, H), Image.LANCZOS)
     staple = not hard and pages <= 64
     T = H * (0.012 if staple else min(0.075, 0.016 + pages * 0.0001 + (0.008 if hard else 0)))     # товщина книжки
-    t, d = np.radians(yaw), 3.2 * H                                                                  # кут повороту і відстань камери
+    t, d = np.radians(yaw), 1e6 * H                                                                  # кут повороту і відстань камери
     P = lambda x, y, z: (x * d / (d + z), (y - H * 0.45) * d / (d + z) + H * 0.45)
-    if hard:                                                                                         # паз уздовж корінця, як у справжньої твердої палітурки
-        x = np.arange(W)[None, :, None]; g0, gw = H * 0.03, H * 0.0055
-        k = 1 - 0.30 * np.exp(-((x - g0) / gw) ** 2) + 0.07 * np.exp(-((x - g0 + 2.6 * gw) / (1.4 * gw)) ** 2)   # світло справа: лівий схил паза світлий, дно темне
-        c = Image.fromarray(np.clip(np.asarray(c, float) * k, 0, 255).astype('uint8'))
-    L = lambda u, w, y: P(u * np.cos(t) - w * np.sin(t), y, u * np.sin(t) + w * np.cos(t))           # точка книжки (u вздовж обкладинки, w углиб) на знімку
+    x = np.arange(W)[None, :, None]
+    if hard:                                                                                         # широкий м'який згин уздовж корінця: світлий відблиск і ледь помітна тінь за ним
+        g0, gw = H * 0.03, H * 0.009
+        k = 1 + 0.13 * np.exp(-((x - g0) / gw) ** 2) - 0.14 * np.exp(-((x - g0 - 1.7 * gw) / (0.55 * gw)) ** 2)
+    elif not staple: k = 1 - 0.10 * np.exp(-((x - H * 0.024) / (H * 0.0022)) ** 2)                   # м'яка на клеї: тонка лінія біговки
+    else: k = np.ones((1, W, 1))
+    c = Image.fromarray(np.clip(np.asarray(c, float) * k, 0, 255).astype('uint8'))
+    L = lambda u, w, y: P(u * np.cos(t) - w * np.sin(t), y - w * 0.32, u * np.sin(t) + w * np.cos(t))   # y - w*0.32: дивимось трохи згори, видно верхній обріз           # точка книжки (u вздовж обкладинки, w углиб) на знімку
     bulge, n = (T * 0.3, 24) if hard else (0, 1)                                                      # тверда має заокруглений корінець, м'яка майже плаский
     arc = [(-bulge * np.sin(a), T / 2 * (1 - np.cos(a)), a) for a in np.linspace(0, np.pi, n + 1)]
     F = [L(0, 0, 0), L(W, 0, 0), L(W, 0, H), L(0, 0, H)]
-    pts = F + [L(u, w, y) for u, w, _ in arc for y in (0, H)]
+    pts = F + [L(u, w, y) for u, w, _ in arc for y in (0, H)] + [L(W, T * 2.6, 0)]
     ox, oy = 2 - min(q[0] for q in pts), 2 - min(q[1] for q in pts)
     size = (int(max(q[0] for q in pts) + ox + 2), int(max(q[1] for q in pts) + oy + 2))
     sh = lambda quad: [(x + ox, y + oy) for x, y in quad]
     out = Image.new('RGBA', size, (0, 0, 0, 0))
 
-    def put(img, quad):
-        A = []
-        for (x, y), (u, v) in zip(quad, [(0, 0), (img.size[0], 0), img.size, (0, img.size[1])]):
+    def put(img, quad, grow=0):
+        w, h = img.size; pad = Image.fromarray(np.pad(np.asarray(img.convert('RGB')), ((2, 2), (2, 2), (0, 0)), mode='edge'))   # краї повторено, щоб при натягуванні не темніли
+        src = [(2, 2), (w + 2, 2), (w + 2, h + 2), (2, h + 2)]; A = []
+        for (x, y), (u, v) in zip(quad, src):
             A += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]
-        k = np.linalg.solve(np.array(A, float), np.array([(0, 0), (img.size[0], 0), img.size, (0, img.size[1])], float).reshape(8))
-        layer = img.convert('RGBA').transform(size, Image.PERSPECTIVE, list(k), Image.BICUBIC)
-        m = Image.new('L', (size[0] * 3, size[1] * 3), 0); ImageDraw.Draw(m).polygon([(x * 3, y * 3) for x, y in quad], fill=255)
+        k = np.linalg.solve(np.array(A, float), np.array(src, float).reshape(8))
+        layer = pad.convert('RGBA').transform(size, Image.PERSPECTIVE, list(k), Image.BICUBIC)
+        m = Image.new('L', (size[0] * 3, size[1] * 3), 0); ImageDraw.Draw(m).polygon([(x * 3, y * 3) for x, y in quad], fill=255, outline=255, width=grow)
         layer.putalpha(m.resize(size, Image.LANCZOS)); out.alpha_composite(layer)
     # Корінця на фото нема: малюнок переходить на нього дзеркально від лівого краю обкладинки, чітко, без розмиття.
     pt = lambda a: (-bulge * np.sin(a), T / 2 * (1 - np.cos(a)))
@@ -181,15 +188,22 @@ def stand(cover, hard, pages, H=640, yaw=28):
     for i in reversed(range(n)):
         a0, a1 = max(0, arc[i][2] - 0.06), min(np.pi, arc[i + 1][2] + 0.06)                          # смужки трохи заходять одна на одну, щоб не було швів
         (u0, w0), (u1, w1) = pt(a0), pt(a1); mid = (a0 + a1) / 2 / np.pi
-        dark = (0.02 if staple else 0.04) + (0.16 if staple else 0.45) * mid ** 0.9                  # що далі від лицьової сторони, то темніше
+        dark = 0.03 + 0.30 * mid ** 0.9                  # що далі від лицьової сторони, то темніше
         if hard: strip = Image.blend(c.crop((int(pos[i]), 0, int(pos[i]) + max(1, int(np.ceil(seg[i]))), H)).transpose(Image.FLIP_LEFT_RIGHT), Image.new('RGB', (max(1, int(np.ceil(seg[i]))), H), (0, 0, 0)), dark)
         else:                                                                                        # м'яка на клеї й на скобі: плаский корінець кольору лівого краю, різкі кути
             strip = c.crop((0, 0, max(2, W // 60), H)).resize((max(8, int(T)), H)).filter(ImageFilter.GaussianBlur(3))
-            strip = Image.blend(strip, Image.new('RGB', strip.size, (0, 0, 0)), 0.12 if staple else 0.28)
-        put(strip, sh([L(u1, w1, 0), L(u0, w0, 0), L(u0, w0, H), L(u1, w1, H)]))
+            strip = Image.blend(strip, Image.new('RGB', strip.size, (0, 0, 0)), 0.10 if staple else 0.16)
+        put(strip, sh([L(u1, w1, 0), L(u0, w0, 0), L(u0, w0, H), L(u1, w1, H)]), 5)
     put(c, sh(F))
+    top = Image.new('RGBA', (size[0] * 3, size[1] * 3), (0, 0, 0, 0)); g = ImageDraw.Draw(top)       # верхній обріз: сторінки, у твердої ще й краї палітурки
+    s3 = lambda q: [(x * 3, y * 3) for x, y in sh(q)]
+    edge = tuple(int(v * 0.8) for v in np.asarray(c.crop((0, 0, W, 3))).reshape(-1, 3).mean(0))
+    if staple: g.polygon(s3([L(0, 0, 0), L(W, 0, 0), L(W, T * 2.6, 0), L(0, T * 0.5, 0)]), fill=(246, 245, 240, 255))   # книжечка на скобі: сторінки вгорі трохи розкриті віялом
+    else: g.polygon(s3([L(0, 0, 0), L(W, 0, 0), L(W, T, 0)] + [L(u, w, 0) for u, w, _ in reversed(arc)]), fill=edge + (255,) if hard else (244, 242, 236, 255))
+    if hard: b, i = T * 0.13, H * 0.012; g.polygon(s3([L(i, b, 0), L(W - i, b, 0), L(W - i, T - b, 0), L(i, T - b, 0)]), fill=(244, 242, 236, 255))
+    out.alpha_composite(top.resize(size, Image.LANCZOS))
     if hard:                                                                                         # у твердої палітурки кути трохи заокруглені
-        al = out.split()[3]; r = H * 0.009
+        al = out.split()[3]; r = H * 0.006
         soft = al.filter(ImageFilter.GaussianBlur(r)).point(lambda v: 255 if v > 150 else 0).filter(ImageFilter.GaussianBlur(0.8))
         out.putalpha(ImageChops.multiply(al, soft))
     return out
