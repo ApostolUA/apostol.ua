@@ -83,6 +83,13 @@ a{color:var(--blue)}button{font:inherit;color:inherit}h1,h2,p,ul,dl,dd{margin:0}
 .form button:disabled{opacity:.6;cursor:default}
 .form .err{color:#c62828;font-weight:600}.dark .form .err{color:#ff8a80}
 .sent{font-weight:700}
+.fotos{display:grid;gap:12px;margin:0}
+@media (min-width:36rem){.fotos.two{grid-template-columns:1fr 1fr}}
+.fotos figure{margin:0;display:grid;gap:6px}
+.fotos:not(.two){max-width:34rem}
+.fotos:not(.two){max-width:34rem}
+.fotos img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;display:block;background:var(--card-2)}
+.fotos figcaption{font-size:14px;color:var(--muted)}
 .facts{display:grid}
 .facts div{display:grid;gap:2px;padding-block:12px;border-top:1px solid var(--line)}
 .facts div:first-child{border-top:0;padding-top:0}.facts div:last-child{padding-bottom:0}
@@ -109,6 +116,17 @@ function dark(){return r.dataset.theme?r.dataset.theme==='dark':m.matches}
 function mark(){r.classList.toggle('dark',dark())}
 mark();m.addEventListener('change',mark);
 document.getElementById('theme').addEventListener('click',function(){r.dataset.theme=dark()?'light':'dark';mark()})})()</script>"""
+
+
+def fotos(*items):
+    """Фото з теки pro-fond/foto/: пари (файл без .jpg, підпис). Збірка падає, якщо файла немає."""
+    out = []
+    for name, cap in items:
+        if not (ROOT / "pro-fond" / "foto" / f"{name}.jpg").is_file():
+            raise SystemExit(f"Немає фото pro-fond/foto/{name}.jpg")
+        out.append(f'<figure><img src="/pro-fond/foto/{name}.jpg" alt="{cap}" loading="lazy" decoding="async">'
+                   f'<figcaption>{cap}</figcaption></figure>')
+    return f'<div class="fotos{" two" if len(items) > 1 else ""}">{"".join(out)}</div>'
 
 
 PAGES = {
@@ -143,6 +161,7 @@ PAGES = {
 <p>Усе почалося з телефонного дзвінка з Бразилії: нам запропонували видати книжку «Вервиця визволення» Реґіса та
 Майзи Кастро. 2006 року в Івано-Франківську, з благословення владики Софрона Мудрого, з'явилося видавництво
 «Апостол», і ця книжка стала першою. Вона одразу стала бестселером і дала видавництву стати на ноги.</p>
+{fotos(("vydavnytstvo-knyharnia","Зустріч видавництва з читачами в книгарні"))}
 <p>У жовтні 2008 року запрацювала телестудія, а першою постійною програмою стали «Знаки часу». Був день, коли
 команда спитала себе, чи програма житиме далі. Через п'ять хвилин перший спонсор сказав «так».</p>
 <p>2011 року додався журнал «Слово». А щоб до творення журналу, книжок і програм могли долучитися всі небайдужі,
@@ -157,10 +176,12 @@ PAGES = {
 <p>Журнал «Споконвіку було Слово», коротко «Слово», виходив із 2011 року шість разів на рік. Він розповідав про
 віру просто й цікаво, як про щось близьке кожній людині, і мав читачів в Україні, Європі й Америці. З 2015 року
 журнал передано Медіа-центру архієпархії.</p>
+{fotos(("zhurnal-slovo","Розмова про журнал «Слово»"))}
 </section>
 
 <section id="tv" aria-labelledby="h-tv"><h2 id="h-tv">Телестудія і християнські відео</h2>
 <p>Ми шукаємо кошти на християнські програми, щоб донести Слово Боже. Телестудія «Апостол» робить це з 2008 року.</p>
+{fotos(("telestudiia-2016","У телестудії «Апостол», 2016 рік"),("telestudiia-zala","Телестудія знімає зустріч у залі"))}
 <ul>
 <li>«Благословення» (спершу «Днесь»): щоденна програма, понад 1600 випусків за 2011–2020 роки.</li>
 <li>«Знаки часу»: понад 160 програм.</li>
@@ -187,6 +208,7 @@ PAGES = {
 <p><b>Форуми «Церква і журналістика».</b> Чотири роки поспіль ми збирали працівників ЗМІ на розмову: «Образ Церкви
 у ЗМІ» (2015), «Цінність людського життя» (2016), «Гендерна ідеологія: загрози і виклики» (2017), «Слово, правда,
 фейк» (2018).</p>
+{fotos(("festyval-mykolaia","Фестиваль «Книги від святого Миколая»"),("forum-2016","Форум «Церква і журналістика», 2016 рік"))}
 </section>
 
 <section id="city" aria-labelledby="h-city"><h2 id="h-city">Для міста, шкіл і молоді</h2>
@@ -195,6 +217,7 @@ PAGES = {
 <p>У кіношколі «В кадрі» (2015–2019) учні опановували акторську майстерність, сценічну мову й пластику та знімалися
 в наших програмах і фільмах. Школа християнської журналістики (2015–2017) мала два випуски. 2018 року з'явилися
 школи для підлітків: «Жасінта» для дівчат і «Даниїл» для хлопців. Двічі ми провели квест «Блаженні милосердні».</p>
+{fotos(("festyval-dytiachoi-knyhy","Вистава на фестивалі дитячої книги"),("shkola-zhurnalistyky","Учасники Школи християнської журналістики"))}
 </section>
 
 <section id="today" aria-labelledby="h-today"><h2 id="h-today">Чим живемо сьогодні</h2>
@@ -206,6 +229,7 @@ PAGES = {
 <a href="https://shop.apostol.ua/">shop.apostol.ua</a>.</p>
 <p>У пандемію і в роки великої війни зйомки майже зупинилися, і ми перейшли туди, де опинилися люди: в онлайн-курси,
 вебінари й книжки. 2026 року місія «Апостол» відзначила двадцять років.</p>
+{fotos(("sviatkuvannia-20-rokiv-2026","Святкування двадцятиріччя місії, серпень 2026 року"),("zhinky-blahodati","Учасниці курсу «Жінки благодаті»"))}
 <p>Фонд не має на меті прибутку. Усе, що надходить, іде на статутну діяльність.</p>
 </section>
 

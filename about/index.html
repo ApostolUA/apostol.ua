@@ -67,6 +67,13 @@ a{color:var(--blue)}button{font:inherit;color:inherit}h1,h2,p,ul,dl,dd{margin:0}
 .form button:disabled{opacity:.6;cursor:default}
 .form .err{color:#c62828;font-weight:600}.dark .form .err{color:#ff8a80}
 .sent{font-weight:700}
+.fotos{display:grid;gap:12px;margin:0}
+@media (min-width:36rem){.fotos.two{grid-template-columns:1fr 1fr}}
+.fotos figure{margin:0;display:grid;gap:6px}
+.fotos:not(.two){max-width:34rem}
+.fotos:not(.two){max-width:34rem}
+.fotos img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;display:block;background:var(--card-2)}
+.fotos figcaption{font-size:14px;color:var(--muted)}
 .facts{display:grid}
 .facts div{display:grid;gap:2px;padding-block:12px;border-top:1px solid var(--line)}
 .facts div:first-child{border-top:0;padding-top:0}.facts div:last-child{padding-bottom:0}
