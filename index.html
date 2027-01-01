@@ -469,7 +469,10 @@ const PLACES = {
     kolomyia:{n:'Коломия', p:{katedra:'Катедральний собор Преображення Христового'}},
     starunia:{n:'Старуня', p:{lukach:'Відпустовий центр блаженного Симеона Лукача'}},
     sde:{n:'Самбірсько-Дрогобицька єпархія', p:{molod:'Молодіжна комісія', sambir:'Самбір', hrushiv:'Грушів', bylychi:'Биличі', tyshkovychi:'Тишковичі', rudky:'Рудки', kalvaria:'Українська Кальварія'}},
-    chortkiv:{n:'Чортків', p:{zachattia:'Храм Непорочного Зачаття'}}}},
+    chortkiv:{n:'Чортків', p:{zachattia:'Храм Непорочного Зачаття'}},
+    vinnytsia:{n:'Вінниця', p:{anhelska:'Костел Пресвятої Діви Марії Ангельської'}},
+    kpoliana:{n:'Косівська Поляна', p:{pokrova:'Парафія Покрови Пресвятої Богородиці'}},
+    krasyliv:{n:'Красилів', p:{pio:'Реколекційний дім святого отця Піо'}}}},
   ca:{n:'Канада', c:{
     toronto:{n:'Торонто', p:{josaphat:'Катедра святого Йосафата', spp:'Святих апостолів Петра і Павла', illi:'Святого пророка Іллі', eparchy:'Торонтська єпархія', vocations:'Служіння покликань Торонтської єпархії', pokrova:'Покрови Пресвятої Богородиці', nicholas:'Святого Миколая', eucharist:'Пресвятої Євхаристії', dormition:'Успіння Пресвятої Богородиці (Bathurst)', demetrius:'Святого Димитрія, Етобіко', shepherd:'Христа Доброго Пастиря, Етобіко', volodymyr:'Святого Володимира, Торнгіл', joseph:'Святого Йосифа, Оквіл', pokrovab:'Покрови Пресвятої Богородиці, Берлінгтон', yuriya:'Святого Юрія, Ошава', masi:'Інститут Шептицького (MASI)', hromada:'Українська громада', other:'Інші храми'}},
     mississauga:{n:'Міссісага', p:{uspinnia:'Успіння Пресвятої Богородиці', hromada:'Українська громада'}},
@@ -477,7 +480,9 @@ const PLACES = {
     richmond:{n:'Річмонд', p:{uspinnia:'Успіння Пресвятої Богородиці'}}}},
   it:{n:'Італія', c:{
     roma:{n:'Рим', p:{galilea:'Спільнота «Галилея»'}},
-    ferrara:{n:'Феррара', p:{estense:'Sala Estense'}}}}
+    ferrara:{n:'Феррара', p:{estense:'Sala Estense'}}}},
+  us:{n:'США', c:{
+    newyork:{n:'Нью-Йорк', p:{yura:'Храм святого Юра'}}}}
 };
 // map points (from OpenStreetMap); an event goes on the map when its place line contains one of these names
 const GEO = [
@@ -509,6 +514,7 @@ const GEO = [
   ['21 Old Mill Rd', 43.65095,-79.49343]
 ];
 const geoOf = it => { const g=GEO.find(([k])=>(it.place||'').includes(k)); return g ? [g[1],g[2]] : null; };
+// «Школа християнського життя» — тільки події Школи Марії (maryschool.org); інші курси й навчання — у «Спільноти», «Реколекції» або «Культура»
 const TOPICS = ['Богослужіння','Свята','Реколекції','Прощі та паломництва','Школа християнського життя','Спільноти','Проповіді','Духовна музика','Культура'];
 
 // on the live site the sign-in, editor and form features are hidden: they only simulate sending until the site has storage;
@@ -533,10 +539,10 @@ const ITEMS = [
   {d:'2026-11-01', t:'18:00', path:['ca','toronto','demetrius'], topic:'Богослужіння', title:'Божественна Літургія з панахидою за померлих', img:'https://acotoronto.ca/images/buildings/Large/tZPEU4LQNN.jpg',
    text:'Листопадова відправа за померлих рідних, друзів і сусідів. Поминальні картки можна подати в канцелярії протягом тижня або покласти в кошик біля тетраподу.',
    place:'Церква святого Димитрія, 135 La Rose Ave, Етобіко', src:['бюлетень парафії, 25 жовтня','https://stdemetriuschurch.com/bulletin/']},
-  {d:'2026-11-03', t:'19:00', t2:'20:00', path:['ca','toronto','demetrius'], topic:'Школа християнського життя', title:'Вивчення Біблії з о. Богданом', img:'https://acotoronto.ca/images/buildings/Large/tZPEU4LQNN.jpg',
+  {d:'2026-11-03', t:'19:00', t2:'20:00', path:['ca','toronto','demetrius'], topic:'Спільноти', title:'Вивчення Біблії з о. Богданом', img:'https://acotoronto.ca/images/buildings/Large/tZPEU4LQNN.jpg',
    text:'Біблійні зустрічі по вівторках. Осінні дати: 3 і 17 листопада, 1 і 15 грудня. Зимові: 19 січня, 2 і 16 лютого, 2 і 16 березня. Записатися можна електронною поштою через парафію.',
    place:'Церква святого Димитрія, 135 La Rose Ave, Етобіко', src:['бюлетень парафії, 25 жовтня','https://stdemetriuschurch.com/bulletin/']},
-  {d:'2026-11-05', t:'17:00', t2:'19:00', path:['ca','toronto','masi'], topic:'Школа християнського життя', title:'Митрополит Андрей Шептицький: перше слово пастиря', img:'https://ucctoronto.ca/storage/img/Sheptytsky%20Nov.%205_1792613823.png',
+  {d:'2026-11-05', t:'17:00', t2:'19:00', path:['ca','toronto','masi'], topic:'Культура', title:'Митрополит Андрей Шептицький: перше слово пастиря', img:'https://ucctoronto.ca/storage/img/Sheptytsky%20Nov.%205_1792613823.png',
    text:'Читацька група «Святі й держави». Розмову веде д-р Даниїл Федорович (Мунк-школа, Торонтський університет). О 17:00 вечеря, о 17:30 обговорення. Щоб отримати текст для читання й місце, треба записатися через форму.',
    place:'Sheptytsky House, 5 Elmsley Pl, Торонто', form:'https://forms.cloud.microsoft/r/pbVPsPChK8', src:['КУК-Торонто','https://ucctoronto.ca/events/andrey-sheptytsky-the-pastor-s-first-word']},
   {d:'2026-11-07', t:'15:00', path:['ca','toronto','demetrius'], topic:'Богослужіння', title:'День пам’яті: соборна панахида', img:'https://ucctoronto.ca/storage/img/RMB%20Day%202026%20horiz._1791227903.jpg',
@@ -554,7 +560,7 @@ const ITEMS = [
   {d:'2026-11-28', t:'10:00', d2:'2026-11-29', t2:'15:00', path:['ca','toronto','demetrius'], topic:'Спільноти', title:'Різдвяний базар', img:'https://acotoronto.ca/images/buildings/Large/tZPEU4LQNN.jpg',
    text:'Субота 28 листопада 10:00–19:00, неділя 29 листопада 8:00–15:00. Парафія шукає волонтерів.',
    place:'Церква святого Димитрія, 135 La Rose Ave, Етобіко', src:['бюлетень парафії, 25 жовтня','https://stdemetriuschurch.com/bulletin/']},
-  {d:'2027-03-14', t:'17:00', d2:'2027-03-20', t2:'12:00', path:['ca','toronto','eparchy'], topic:'Школа християнського життя', title:'Табір «Break for Jesus» 2027', img:'https://b4j.ca/assets/img/chapel.jpg',
+  {d:'2027-03-14', t:'17:00', d2:'2027-03-20', t2:'12:00', path:['ca','toronto','eparchy'], topic:'Спільноти', title:'Табір «Break for Jesus» 2027', img:'https://b4j.ca/assets/img/chapel.jpg',
    text:'Тижневий катехитичний табір на березневих канікулах для українських католицьких дітей 3–8 класів Торонтської єпархії, українською й англійською. Учні 10–12 класів можуть зголоситися вожатими до 20 листопада 2026 на b4j.ca.',
    place:'Mount Mary Retreat Centre, 437 Wilson St E, Анкастер', src:['b4j.ca','https://b4j.ca/']},
   {d:'2026-11-08', t:'16:00', path:['ca','toronto','hromada'], topic:'Культура', title:'60 років хору «Веснівка»: ювілейний бенкет', img:'https://ucctoronto.ca/storage/img/Banquet%20Info%20version%202_1792724076.png',
@@ -588,7 +594,7 @@ const ITEMS = [
   {d:'2026-10-31', t:'12:00', path:['ua','pohonia','monastyr'], topic:'Прощі та паломництва', title:'Проща родин полеглих і зниклих безвісти воїнів', img:'https://ugccif.org.ua/wp-content/uploads/2026/10/868010799_2039476796751499_913513513048501330_n.png.jpeg',
    text:'Спільна Божественна Літургія і молитва за полеглих та за родини, які досі чекають звістки. Після молитви — частування від благодійної «Мізерікордії». З благословення митрополита Володимира Війтишина.',
    place:'Погінський монастир, Погоня, Івано-Франківщина', contact:'о. Ярослав Рохман, +38 067 705 52 97; Галина Батюк, +38 050 627 44 37', src:['Івано-Франківська архиєпархія','https://ugccif.org.ua/u-pohoni-vidbudetsia-proshcha-rodyn-polehlykh-i-znyklykh-bezvisty-vijskovosluzhbovtsiv/']},
-  {d:'2026-10-31', t:'10:00', path:['ua','lviv','seminaria'], topic:'Школа християнського життя', title:'Конференція про літургійну спадщину митрополита Андрея Шептицького', img:'https://ugcc.lviv.ua/wp-content/uploads/2026/10/65083757-14dc-48e6-8f81-e23ed61ca973.png',
+  {d:'2026-10-31', t:'10:00', path:['ua','lviv','seminaria'], topic:'Культура', title:'Конференція про літургійну спадщину митрополита Андрея Шептицького', img:'https://ugcc.lviv.ua/wp-content/uploads/2026/10/65083757-14dc-48e6-8f81-e23ed61ca973.png',
    text:'Міжнародна науково-практична конференція «Літургійна ідентичність УГКЦ у вченні митрополита Андрея Шептицького» до 125-ліття його інтронізації. Запрошують усіх охочих, буде онлайн-трансляція.',
    place:'Львівська духовна семінарія Святого Духа, просп. Святого Івана Павла ІІ, 35, Львів', src:['Львівська архиєпархія','https://ugcc.lviv.ua/2026/10/02/u-lvovi-vidbudetsya-mizhnarodna-konferentsiya-prysvyachena-liturgijnij-spadshhyni-mytropolyta-andreya-sheptytskogo/']},
   {d:'2026-11-01', t:'11:00', path:['ua','lviv','yura'], topic:'Богослужіння', title:'82-гі роковини смерті митрополита Андрея Шептицького', img:'https://velychlviv.com/wp-content/uploads/2026/10/BE187700-2895-4F92-B9AF-61EB79F5778A_cx0_cy67_cw0_w1023_r1_s-1.jpg',
@@ -609,14 +615,14 @@ const ITEMS = [
   {d:'2026-11-20', d2:'2026-11-22', path:['ua','lviv','svitlytsia'], topic:'Школа християнського життя', title:'Осіння сесія Школи Марії', img:'https://schoolmary.s3.eu-central-1.amazonaws.com/uploads/event/photo/1013/%D0%BE%D1%81%D1%96%D0%BD%D1%8C_2_%D0%9B%D1%8C%D0%B2%D1%96%D0%B2_26_%D0%B7.jpg',
    text:'Сесія для 0–III рівнів, зокрема для тих, хто вперше: конференції, молитви, роздуми над Божим Словом, малі групи, сповідь і Євхаристія. Для дітей від 3 років — дитяче служіння.',
    place:'Центр «Світлиця», вул. Широка, 4, Брюховичі (Львів)', cost:'від 650 до 2400 грн, залежно від харчування й проживання', src:['Школа Марії','https://maryschool.org/uk/events/1013']},
-  {d:'2026-11-27', d2:'2026-11-29', path:['ua','ternopil','galilea'], topic:'Школа християнського життя', title:'Курс «Нове життя»', img:'https://bvclalhwxduqxxyizbmd.supabase.co/storage/v1/object/public/course-banners/3cdc64e9-d05e-440d-8467-6954c9fd6a4e/1790273832658.jpg',
+  {d:'2026-11-27', d2:'2026-11-29', path:['ua','ternopil','galilea'], topic:'Реколекції', title:'Курс «Нове життя»', img:'https://bvclalhwxduqxxyizbmd.supabase.co/storage/v1/object/public/course-banners/3cdc64e9-d05e-440d-8467-6954c9fd6a4e/1790273832658.jpg',
    text:'Вступний курс спільноти «Галилея» для тих, хто сумнівається, шукає або хоче відродити віру: спільне читання й розважання над Святим Письмом у теплій родинній атмосфері.',
    place:'Тернопіль', src:['Галилея','https://galilea.com.ua/events/de892884-dfa4-4639-bb88-131d9eb998a7']},
   // Канада, Різдво 2026 – Маланка 2027: з парафіяльних бюлетенів і календаря КУК-Торонто (додано 19.12.2026)
   {d:'2026-12-20', t:'08:30', t2:'14:00', path:['ca','toronto','nicholas'], topic:'Спільноти', title:'Різдвяний ярмарок у церкві святого Миколая', img:'/img/events/sv-mykolai.jpg',
    text:'Гарячі обіди, святвечірні страви, печиво й подарунки до свят.',
    place:'Церква святого отця Миколая, 4 Bellwoods Ave, Торонто', src:['бюлетень катедри святого Йосафата, 13.12.2026','https://saintjosaphat.com/content/bulletins/bulletin.pdf']},
-  {d:'2026-12-20', t:'13:00', path:['ca','toronto','josaphat'], topic:'Школа християнського життя', title:'Біблійний курс: «Жінки в родоводі Ісуса Христа»', img:'https://saintjosaphat.com/images/church.png',
+  {d:'2026-12-20', t:'13:00', path:['ca','toronto','josaphat'], topic:'Спільноти', title:'Біблійний курс: «Жінки в родоводі Ісуса Христа»', img:'https://saintjosaphat.com/images/church.png',
    text:'Лекція після другої Служби Божої. Біблійна історія Мт 1,1–17. Проводить Марія Хома, ліценціат біблійних наук.',
    place:'Катедра святого Йосафата, 143 Franklin Ave, Торонто (церковна зала)', src:['бюлетень катедри святого Йосафата, 13.12.2026','https://saintjosaphat.com/content/bulletins/bulletin.pdf']},
   {d:'2026-12-24', t:'21:00', path:['ca','mississauga','uspinnia'], topic:'Богослужіння', title:'Навечір’я Різдва: Велике Повечер’я, Литія і святочна Літургія', img:'/img/events/rizdvo.jpg',
@@ -664,7 +670,7 @@ const ITEMS = [
   {d:'2027-01-23', t:'17:30', path:['ca','toronto','joseph'], topic:'Культура', title:'Маланка 2027 в Оквілі',
    text:'Щорічна парафіяльна Маланка для дорослих: о 17:30 — коктейлі, о 19:00 — вечеря, жива музика гурту «Zirka», пізній буфет. $190 з особи; квитки на malanka.sjucc.ca, наявність перевіряйте там. Одне джерело.',
    place:'St. Joseph’s Banquet & Conference Centre, 300 River Oaks Blvd East, Оквіл', src:['парафія святого Йосифа, Оквіл','https://www.sjucc.ca/events-2-1/st-josephs-adult-malanka']},
-  {d:'2027-03-06', t:'08:00', t2:'17:30', path:['ca','toronto','joseph'], topic:'Школа християнського життя', title:'Курс підготовки до подружжя',
+  {d:'2027-03-06', t:'08:00', t2:'17:30', path:['ca','toronto','joseph'], topic:'Спільноти', title:'Курс підготовки до подружжя',
    text:'Курс Торонтської єпархії для наречених: подружжя як Таїнство, спілкування, розв’язання конфліктів, сімейні фінанси, батьківство. Запис через парафіяльну канцелярію: admin@sjucc.ca, 905-337-1400. Одне джерело.',
    place:'Парафія святого Йосифа, 300 River Oaks Blvd East, Оквіл', src:['парафія святого Йосифа, Оквіл','https://www.sjucc.ca/events-2-1/marriage-prep-course']},
   {d:'2027-01-13', t:'20:00', t2:'21:30', path:['ca','toronto','eparchy'], topic:'Спільноти', title:'«Ефата»: онлайн-зустрічі жіночої групи підтримки', img:'https://ucet.ca/wp-content/uploads/2026/12/%D0%96%D1%96%D0%BD%D0%BE%D1%87%D0%B0%D0%BE%D0%BD%D0%BB%D0%B0%D0%B9%D0%BD%D0%B2%D0%B5%D1%81%D0%BD%D1%8F%D0%BD%D0%B0-%D1%81%D0%B5%D1%81%D1%96%D1%8F2027-1.png',
@@ -721,12 +727,34 @@ const ITEMS = [
   {d:'2027-08-22', path:['ua','sde','sambir'], topic:'Прощі та паломництва', title:'Загальноєпархіальна проща до Самбора',
    text:'Богородичний Ювілейний рік Самбірсько-Дрогобицької єпархії. Тема прощі — віра і вдячність. 300 років Самбірської чудотворної ікони. Працюватиме Центр паломника: печатка в паспорті паломника, намірення на Літургію. Годину ще не оголошено. Одне джерело.',
    place:'Храм Покрови Пресвятої Богородиці, м. Самбір', contact:'о. Богдан Добрянський, 096 980 64 06', src:['Самбірсько-Дрогобицька єпархія УГКЦ','https://sde.org.ua/jubilee/shrine-sambir.html']},
-  {d:'2027-01-29', t:'17:00', d2:'2027-01-31', t2:'15:00', path:['it','roma','galilea'], topic:'Школа християнського життя', title:'Курс «Нове життя» в Римі', img:'https://bvclalhwxduqxxyizbmd.supabase.co/storage/v1/object/public/event-images/intake/975730fd-0cca-4fbd-a0ab-49d314e4c91f/1798614095416.jpg',
+  {d:'2027-01-29', t:'17:00', d2:'2027-01-31', t2:'15:00', path:['it','roma','galilea'], topic:'Реколекції', title:'Курс «Нове життя» в Римі', img:'https://bvclalhwxduqxxyizbmd.supabase.co/storage/v1/object/public/event-images/intake/975730fd-0cca-4fbd-a0ab-49d314e4c91f/1798614095416.jpg',
    text:'Курс спільноти «Галилея» для всіх, хто шукає Бога і хоче з Ним зустрітися. Початок у п’ятницю о 17:00, завершення в неділю о 15:00. Реєстрація — на сторінці події. Одне джерело.',
    place:'Via Cassia, 1826, 00123 Рим, Італія', src:['Галилея','https://galilea.com.ua/events/4bcbc021-8353-45c2-a5da-d60bd4939c4e']},
   {d:'2027-01-26', t:'19:00', d2:'2027-03-09', path:['ua','lviv','galilea'], topic:'Спільноти', title:'«РУАХ»: онлайн-курс для молоді 14–28 років', img:'https://bvclalhwxduqxxyizbmd.supabase.co/storage/v1/object/public/event-images/66800f4c-aba6-46e6-ade6-e886a5cf228f/1794254048694.jpg',
    text:'Тринадцять зустрічей у Zoom щовівторка і щочетверга о 19:00: чи існує Бог, чому триває війна, навіщо помер Ісус. Щоразу новий спікер і малі групи, наприкінці — «Weekend Святого Духа» наживо. Часовий пояс уточнюйте в організатора. Одне джерело.',
    place:'Онлайн, Zoom', cost:'безплатно; добровільна пожертва 100 грн', form:'https://galilea.com.ua/events/66800f4c-aba6-46e6-ade6-e886a5cf228f/register', src:['Галилея','https://galilea.com.ua/events/66800f4c-aba6-46e6-ade6-e886a5cf228f']},
+  // Зимові сесії Школи Марії (звірено 01.01.2027 зі сторінками подій maryschool.org)
+  {d:'2027-01-22', t:'16:00', d2:'2027-01-24', t2:'16:00', path:['ua','vinnytsia','anhelska'], topic:'Школа християнського життя', title:'Зимова сесія Школи Марії у Вінниці', img:'https://schoolmary.s3.eu-central-1.amazonaws.com/uploads/event/photo/1022/photo_medium_IMG_20261201_142127_f3628820-15bc-41b3-81ae-7a81b6221b71.jpg',
+   text:'Вікендова сесія для 0–III рівнів, зокрема для тих, хто вперше. Реєстрація учасників у п’ятницю з 16:00, завершення в неділю о 16:00. Запис — анкетою на сторінці події. Одне джерело.',
+   place:'Костел Пресвятої Діви Марії Ангельської, вул. Соборна, 12, Вінниця', cost:'1300 грн з проживанням і харчуванням, 900 грн без проживання; діти до 7 років безплатно, старші — 50%', contact:'097 842 69 58, duvnadivchuna@gmail.com', src:['Школа Марії','https://maryschool.org/uk/events/1022']},
+  {d:'2027-01-22', t:'17:00', d2:'2027-01-24', t2:'14:30', path:['ua','kpoliana','pokrova'], topic:'Школа християнського життя', title:'Зимова сесія Школи Марії в Карпатах', img:'https://schoolmary.s3.eu-central-1.amazonaws.com/uploads/event/photo/1029/photo_medium_%D0%97%D0%B8%D0%BC%D0%B0_%D0%B7%D0%B0%D0%BA%D0%B0%D1%80%D0%BF%D0%B0%D1%82%D1%82%D1%8F_27_%D0%B1%D0%BB%D0%BE%D0%BA.jpg',
+   text:'Сесія для 0–III рівнів, зокрема для тих, хто вперше. Реєстрація учасників у п’ятницю з 14:00, початок Літургією о 17:00. Для дітей від 3 років — дитяче служіння. Без власної постільної білизни й рушника — доплата 200 грн. Запис — анкетою на сторінці події. Одне джерело.',
+   place:'Реколекційний дім блаженного Теодора Ромжі, парафія Покрови Пресвятої Богородиці, Косівська Поляна', cost:'1900 грн, діти — 950 грн; завдаток 300 грн', contact:'063 181 9485 (Катя), телефон або Viber', src:['Школа Марії','https://maryschool.org/uk/events/1029']},
+  {d:'2027-01-29', t:'17:00', d2:'2027-01-31', t2:'15:00', path:['ua','chortkiv','zachattia'], topic:'Школа християнського життя', title:'Зимова сесія Школи Марії у Чорткові', img:'https://schoolmary.s3.eu-central-1.amazonaws.com/uploads/event/photo/1030/photo_medium_%D0%97%D0%B8%D0%BC%D0%B0_%D0%A7%D0%BE%D1%80%D1%82%D0%BA%D1%96%D0%B2_1_%D0%B7.jpg',
+   text:'Сесія для 0–III рівнів, зокрема для тих, хто вперше. Реєстрація учасників у п’ятницю з 15:30, початок Службою Божою о 17:00. Для дітей від 3 років — дитяче служіння. Запис — анкетою на сторінці події. Одне джерело.',
+   place:'Кафе «Витанія» при храмі Непорочного Зачаття, вул. Монастирська, 1, Чортків', cost:'1200 грн з проживанням і харчуванням, 900 грн без проживання; дитина з окремим місцем — 600 або 450 грн', contact:'096 944 0362', src:['Школа Марії','https://maryschool.org/uk/events/1030']},
+  {d:'2027-01-29', d2:'2027-01-31', path:['us','newyork','yura'], topic:'Школа християнського життя', title:'Зимова сесія Школи Марії в Нью-Йорку', img:'https://schoolmary.s3.eu-central-1.amazonaws.com/uploads/event/photo/1027/photo_medium_%D0%9D%D0%AE_27_%D0%B7%D0%B8%D0%BC%D0%B0_%D0%B1%D0%BB%D0%BE%D0%BA.jpg',
+   text:'Сесія для 0–IV рівнів, зокрема для тих, хто вперше. Годин і вартості на сторінці події немає: інформація і запис — за телефоном. Одне джерело.',
+   place:'Храм святого Юра, 16 E 7th St, Нью-Йорк', contact:'+1 347 543 7458 (Ірина), +1 347 645 0024 (Оля)', src:['Школа Марії','https://maryschool.org/uk/events/1027']},
+  {d:'2027-02-05', t:'17:30', d2:'2027-02-07', t2:'15:00', path:['ua','krasyliv','pio'], topic:'Школа християнського життя', title:'Зимова сесія Школи Марії у Красилові', img:'https://schoolmary.s3.eu-central-1.amazonaws.com/uploads/event/photo/1019/photo_medium_%D0%97%D0%B8%D0%BC%D0%B0_0-3_27_%D0%B1%D0%BB%D0%BE%D0%BA2.jpg',
+   text:'Сесія для 0–III рівнів, зокрема для тих, хто вперше. Для дітей від 3 років — дитяче служіння. Запис — анкетою на сторінці події. Одне джерело.',
+   place:'Реколекційний дім святого отця Піо, вул. Центральна, 46, Красилів', cost:'1200 грн з проживанням і харчуванням, 900 грн без проживання, 300 грн без харчування; діти до 7 років безплатно, від 7 — 600 грн', contact:'096 943 04 99, biuroshkoly@gmail.com', src:['Школа Марії','https://maryschool.org/uk/events/1019']},
+  {d:'2027-02-12', t:'17:30', d2:'2027-02-14', t2:'15:00', path:['ua','krasyliv','pio'], topic:'Школа християнського життя', title:'Зимова сесія Школи Марії у Красилові для IV рівня', img:'https://schoolmary.s3.eu-central-1.amazonaws.com/uploads/event/photo/1020/photo_medium_%D0%97%D0%B8%D0%BC%D0%B0_4_27_%D0%B1%D0%BB%D0%BE%D0%BA2.jpg',
+   text:'Сесія для IV рівня. Тема — духовне життя і почуття, за циклом конференцій «Нелюбимі почуття». Для дітей від 3 років — дитяче служіння. Запис — анкетою на сторінці події. Одне джерело.',
+   place:'Реколекційний дім святого отця Піо, вул. Центральна, 46, Красилів', cost:'1200 грн з проживанням і харчуванням, 900 грн без проживання, 300 грн без харчування; діти до 7 років безплатно, від 7 — 600 грн', contact:'096 943 04 99, biuroshkoly@gmail.com', src:['Школа Марії','https://maryschool.org/uk/events/1020']},
+  {d:'2027-02-26', t:'17:00', d2:'2027-02-28', t2:'15:00', path:['ua','chortkiv','zachattia'], topic:'Школа християнського життя', title:'Зимова сесія Школи Марії у Чорткові, без проживання', img:'https://schoolmary.s3.eu-central-1.amazonaws.com/uploads/event/photo/1033/photo_medium_%D0%97%D0%B8%D0%BC%D0%B0_%D0%A7%D0%BE%D1%80%D1%82%D0%BA%D1%96%D0%B2_2_%D0%B1%D0%B5%D0%B7.jpg',
+   text:'Друга зимова сесія в Чорткові для 0–III рівнів, зокрема для тих, хто вперше; цього разу без проживання. Реєстрація учасників у п’ятницю з 15:30, початок Службою Божою о 17:00. Для дітей від 3 років — дитяче служіння. Запис — анкетою на сторінці події. Одне джерело.',
+   place:'Кафе «Витанія» при храмі Непорочного Зачаття, вул. Монастирська, 1, Чортків', cost:'900 грн з харчуванням; дитина з окремим місцем за столом — 450 грн', contact:'096 944 0362', src:['Школа Марії','https://maryschool.org/uk/events/1033']},
 ].map(x => ({...x, date:new Date(x.d+'T12:00'), fut:new Date(x.d+'T12:00') >= TODAY}));
 
 /*VIDEOS*/let VID={"updated":"2026-12-31","topics":["Святе Письмо","Слово і благословення на день","Богослужіння","Подружжя і сім'я","Віра і життя","Книжки і видавництво","Музика і фільми","Новини"],"channels":{"apostol":{"n":"Місія «Апостол»","site":"https://apostol.ua/","yt":"https://www.youtube.com/@apostolua"},"apostoltv":{"n":"«Апостол ТВ»","site":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA","yt":"https://www.youtube.com/channel/UCaCV8eQcLOEYU6MpHoytFgA"},"zhyve":{"n":"«Живе телебачення»","site":"https://zhyve.tv/","yt":"https://www.youtube.com/@ugcctv"},"obiednani-khvaloiu":{"n":"«Об'єднані хвалою»","site":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ","yt":"https://www.youtube.com/channel/UC8JOSjeYlgLnyqJqFENd_vQ"},"yak-maria":{"n":"Спільнота «Як Марія» (УГКЦ)","site":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ","yt":"https://www.youtube.com/channel/UCCxHP3RRXsFlEQxaw-2utzQ"},"galilea":{"n":"Спільнота «Галилея»","site":"https://galilea.com.ua/","yt":"https://www.youtube.com/channel/UCq_fRg_Jj_c_CqUBO8dg3ow"}},"videos":[],"n":2665};/*END VIDEOS*/
