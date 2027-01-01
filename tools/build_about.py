@@ -8,6 +8,7 @@
 YouTube-канал «Місія „Апостол“». Чернетка з поясненнями: ../Сайт/Про фонд.md
 """
 import json
+import os
 import pathlib
 import re
 import sys
@@ -16,7 +17,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from build import COPY, ROOT, write  # noqa: E402
 
 SITE = "https://apostol.ua"
-EMAIL = "ivan@apostol.ua"
+# Ключ форми «Контакт» (web3forms.com): листи з форми йдуть на пошту, до якої прив'язано ключ.
+# Сам ключ не таємний, а адреси на сторінці й у коді немає. Поки ключа немає, розділ «Контакт» не збирається.
+FORM_KEY = os.environ.get("ABOUT_FORM_KEY", "")
+FORM_URL = "https://api.web3forms.com/submit"
 
 CSS = """
 :root{--bg:#faf7f0;--card:#fff;--card-2:#f2ede2;--line:#e8e1d2;--fg:#131517;--muted:#75706a;--blue:#0057b7;--on-blue:#fff;
@@ -61,12 +65,22 @@ a{color:var(--blue)}button{font:inherit;color:inherit}h1,h2,p,ul,dl,dd{margin:0}
 .toc a{color:var(--fg);text-decoration:none;font-weight:600;font-size:15px;padding:6px 0}
 .toc a:hover{color:var(--blue)}}
 .prose{display:grid;gap:16px}
+[hidden]{display:none!important}
 .prose section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3.5vw,28px);display:grid;gap:14px;scroll-margin-top:16px}
 .prose h2{font-weight:800;font-size:clamp(20px,3.4vw,24px);line-height:1.25;letter-spacing:-.01em}
 .prose p,.prose li{max-width:44rem}
 .prose ul{padding-left:1.2rem;display:grid;gap:8px}
 .prose li::marker{color:var(--blue)}
 .prose a{font-weight:600;text-underline-offset:.15em}
+.form{display:grid;gap:14px;max-width:34rem}
+.form label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.form input,.form textarea{font:inherit;font-weight:400;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.form textarea{min-height:9rem;resize:vertical}
+.form .hp{display:none}
+.form button{justify-self:start;border:0;cursor:pointer;padding:10px 20px;font-size:15px}
+.form button:disabled{opacity:.6;cursor:default}
+.form .err{color:#c62828;font-weight:600}.dark .form .err{color:#ff8a80}
+.sent{font-weight:700}
 .facts{display:grid}
 .facts div{display:grid;gap:2px;padding-block:12px;border-top:1px solid var(--line)}
 .facts div:first-child{border-top:0;padding-top:0}.facts div:last-child{padding-bottom:0}
@@ -134,8 +148,7 @@ PAGES = {
 </section>
 
 <section id="mission" aria-labelledby="h-mission"><h2 id="h-mission">Місія «Апостол»</h2>
-<p>Фонд — частина місії «Апостол». Його створено, щоб нести цю місію: він фінансово допомагає втілювати її
-та різні її проєкти. Поруч з нами працює видавництво «Апостол»: воно видає християнські книжки
+<p>Благодійний фонд «Апостол» є вагомою частиною місії «Апостол» і допомагає реалізовувати різні проєкти. Поруч з нами працює видавництво «Апостол»: воно видає християнські книжки
 з 2006 року, і першою була «Вервиця визволення». Книжки, молитовники й вервиці є в крамниці
 <a href="https://shop.apostol.ua/">shop.apostol.ua</a>.</p>
 <p>На YouTube-каналі <a href="https://www.youtube.com/@apostolua">«Місія „Апостол“»</a> — роздуми над псалмами,
@@ -153,11 +166,12 @@ PAGES = {
 (ознака неприбутковості 0005, рішення ДПС 2012 року)</dd></div>
 </dl>
 </section>
-
-<section id="contact" aria-labelledby="h-contact"><h2 id="h-contact">Контакт</h2>
-<p>Напишіть нам: <a href="mailto:{EMAIL}">{EMAIL}</a>. Будемо раді вашому листу.</p>
-</section>
 """,
+        "form": {"h": "Контакт", "intro": "Напишіть нам. Будемо раді вашому листу.", "name": "Ваше ім'я",
+                 "email": "Ваша пошта, щоб ми могли відповісти", "msg": "Повідомлення", "send": "Надіслати",
+                 "sending": "Надсилаю…", "ok": "Дякуємо! Лист надіслано. Відповімо на вашу пошту.",
+                 "fail": "Не вдалося надіслати лист. Спробуйте ще раз трохи згодом.",
+                 "subject": "Лист зі сторінки «Про фонд»"},
     },
     "en": {
         "path": "about",
@@ -197,8 +211,8 @@ everyone can find what they need, where they need it: events in their own town, 
 </section>
 
 <section id="mission" aria-labelledby="h-mission"><h2 id="h-mission">The Apostol mission</h2>
-<p>The foundation is part of the Apostol mission. It was created to carry this mission: it helps fund the mission
-and its various projects. Alongside us works the Apostol publishing house, which has
+<p>The Apostol Charitable Foundation is an important part of the Apostol mission and helps carry out its various
+projects. Alongside us works the Apostol publishing house, which has
 published Christian books in Ukrainian since 2006; its first book was “The Rosary of Liberation”
 (<span lang="uk">«Вервиця визволення»</span>). Books, prayer books and rosaries are available at
 <a href="https://shop.apostol.ua/">shop.apostol.ua</a>.</p>
@@ -218,11 +232,12 @@ reflections on the Psalms, conversations about marriage in the series “The Sev
 of Ukraine (non-profit code 0005, decision of the State Tax Service, 2012)</dd></div>
 </dl>
 </section>
-
-<section id="contact" aria-labelledby="h-contact"><h2 id="h-contact">Contact</h2>
-<p>Write to us at <a href="mailto:{EMAIL}">{EMAIL}</a>. We will be glad to hear from you.</p>
-</section>
 """,
+        "form": {"h": "Contact", "intro": "Write to us. We will be glad to hear from you.", "name": "Your name",
+                 "email": "Your email, so that we can reply", "msg": "Message", "send": "Send",
+                 "sending": "Sending…", "ok": "Thank you! Your message has been sent. We will reply to your email.",
+                 "fail": "The message could not be sent. Please try again a little later.",
+                 "subject": "Message from the About page"},
     },
 }
 
@@ -237,7 +252,6 @@ JSON_LD = json.dumps({
     "url": SITE + "/",
     "foundingDate": "2012-08-07",
     "taxID": "38330752",
-    "email": EMAIL,
     "address": {
         "@type": "PostalAddress",
         "streetAddress": "вул. Павлика, 7/3",
@@ -248,8 +262,38 @@ JSON_LD = json.dumps({
 }, ensure_ascii=False)
 
 
+def contact(f):
+    """Розділ «Контакт» з формою. Перевірка полів: у браузері (required, type=email) і на боці сервісу.
+    Після успіху форму замінює подяка, тож той самий лист двічі не піде."""
+    return f"""
+<section id="contact" aria-labelledby="h-contact"><h2 id="h-contact">{f['h']}</h2>
+<p>{f['intro']}</p>
+<form class="form" id="form" action="{FORM_URL}" method="post">
+<input type="hidden" name="access_key" value="{FORM_KEY}"><input type="hidden" name="subject" value="{f['subject']}">
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+<label>{f['name']}<input name="name" required maxlength="100" autocomplete="name"></label>
+<label>{f['email']}<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+<label>{f['msg']}<textarea name="message" required minlength="5" maxlength="5000"></textarea></label>
+<button class="btn on" type="submit">{f['send']}</button>
+<p class="err" id="form-err" role="alert" hidden>{f['fail']}</p>
+</form>
+<p class="sent" id="form-ok" role="status" hidden>{f['ok']}</p>
+</section>
+<script>(function(){{var f=document.getElementById('form'),b=f.querySelector('button'),e=document.getElementById('form-err');
+f.addEventListener('submit',function(ev){{ev.preventDefault();
+var d=Object.fromEntries(new FormData(f));for(var k in d)d[k]=String(d[k]).trim();
+if(!d.name||!d.message){{f.reportValidity();return}}
+b.disabled=true;b.textContent={json.dumps(f['sending'], ensure_ascii=False)};e.hidden=true;
+fetch(f.action,{{method:'POST',headers:{{'Content-Type':'application/json',Accept:'application/json'}},body:JSON.stringify(d)}})
+.then(function(r){{return r.json().then(function(j){{if(!r.ok||!j.success)throw 0}})}})
+.then(function(){{f.hidden=true;document.getElementById('form-ok').hidden=false}})
+.catch(function(){{e.hidden=false;b.disabled=false;b.textContent={json.dumps(f['send'], ensure_ascii=False)}}})}})}})()</script>
+"""
+
+
 def page(lang):
     p = PAGES[lang]
+    body = p["body"] + (contact(p["form"]) if FORM_KEY else "")
     url = f"{SITE}/{p['path']}/"
     alts = "".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}/{q["path"]}/">' for l, q in PAGES.items())
     langs = "".join(
@@ -257,7 +301,7 @@ def page(lang):
         f'{" aria-current=" + chr(34) + "page" + chr(34) if l == lang else ""}>{SWITCH[l]}</a>'
         for l, q in PAGES.items())
     # зміст ліворуч збирається із заголовків тексту, щоб не вести два списки
-    toc = "".join(f'<a href="#{i}">{t}</a>' for i, t in re.findall(r'<h2 id="h-(\w+)">(.*?)</h2>', p["body"]))
+    toc = "".join(f'<a href="#{i}">{t}</a>' for i, t in re.findall(r'<h2 id="h-(\w+)">(.*?)</h2>', body))
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{p['title']}</title>
@@ -276,12 +320,14 @@ def page(lang):
 <div class="wrap head"><h1>{p['h1']}</h1><p>{p['lede']}</p>
 <nav class="langs" aria-label="{p['switch_label']}">{langs}</nav></div>
 <div class="wrap main"><nav class="toc" aria-label="{p['toc']}"><b>{p['toc']}</b>{toc}</nav>
-<main class="prose" id="zmist">{p['body']}</main></div>
+<main class="prose" id="zmist">{body}</main></div>
 <footer><div class="wrap"><span>{p['footer']}</span><span><a href="/">{p['feed']}</a> · {COPY}</span></div></footer>
 {THEME_JS}</body></html>
 """
 
 
 if __name__ == "__main__":
+    if not FORM_KEY:
+        print("УВАГА: ключа форми немає (FORM_KEY), сторінки зібрано без розділу «Контакт».")
     for lang, p in PAGES.items():
         write(ROOT / p["path"] / "index.html", page(lang))
