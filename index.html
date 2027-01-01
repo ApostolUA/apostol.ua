@@ -1776,7 +1776,7 @@ document.addEventListener('click', e=>{
   const b=e.target.closest('[data-act]'); if(!b) return;
   const act=b.dataset.act;
   if (act==='open'){ openItem(+b.dataset.i); return; }
-  if (act==='new'){ if (LIVE){ location.href='mailto:ivan@apostol.ua?subject='+encodeURIComponent('Подія'); return; } openCreate(); return; }
+  if (act==='new'){ if (LIVE){ location.href='mailto:news@apostol.ua?subject='+encodeURIComponent('Подія'); return; } openCreate(); return; }
   if (act==='review'){ openReview(); return; }
   if (act==='approve'){ approve(+b.dataset.n); return; }
   if (act==='reject'){ R.rej=+b.dataset.n; openReview(); return; }
