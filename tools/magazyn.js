@@ -7,6 +7,8 @@
 const fs = require('fs'), path = require('path');
 const [dir, mode] = process.argv.slice(2), SHOP = 'https://shop.apostol.ua/', OUT = path.join(__dirname, '../data/shop/');
 if (!dir || !['products', 'themes', 'build'].includes(mode)) { console.error('node tools/magazyn.js <тека> products|themes|build'); process.exit(1); }
+// Фото товару, які в новому магазині не показуємо (номер у галереї крамниці, рахунок від 0). Рішення Івана 01.01.2027: друге фото деформоване.
+const HIDE = { '40-korotkikh-zupinok-dlya-krashchoi-versii-sebe': [1] };
 const read = f => fs.readFileSync(path.join(dir, f), 'utf8').trim().split('\n').map(l => JSON.parse(l));
 // Теми на сторінці магазину: сторінка крамниці → напис.
 const THEMES = { 'novinki': 'Новинки', 'khiti-prodazhiv': 'Хіти', 'dlya-zhinok': 'Для жінок', 'dlya-simi': 'Для сім’ї', 'dityacha-literatura-vidavnitstva-apostol-naykrashchiy-podarunok-vid-mikolaya': 'Дітям', 'molitovniki': 'Молитовники', 'molytovni-nabory-do-deviatnyts-pompeiska-deviatnytsia-do-bohorodytsi-shcho-rozviazuie-vuzly-ta-do-sviatykh': 'Дев’ятниці', 'pro-mariu': 'Про Марію', 'dukhovnist': 'Духовність', 'knigi-na-velikiy-pist': 'На Великий піст', 'knyhy-ottsia-i-pro-ottsia-dolindo-ruotolo': 'Долиндо Руотоло', 'broshuri': 'Брошури' };
@@ -71,7 +73,7 @@ function build() {
     if (!x.t || !x.price || !x.imgs.length || !x.cat[0]) { bad.push(u + ': бракує назви, ціни, фото або розділу'); return []; }
     if (!cats.includes(x.cat[0])) cats.push(x.cat[0]);
     const l = look[x.u]; if (!l) { bad.push(u + ': обкладинку не підготовлено'); return []; }
-    const k = (parseInt(require('crypto').createHash('md5').update(u).digest('hex').slice(0, 2), 16) % 32).toString(), pic = i => i.replace(/^(https:\/\/shop\.apostol\.ua)?\/content\/images\//, ''), imgs = x.imgs.map(pic); imgs[0] = '/img/shop/' + l.file; // перше фото своє, підготовлене; решта з крамниці
+    const k = (parseInt(require('crypto').createHash('md5').update(u).digest('hex').slice(0, 2), 16) % 32).toString(), pic = i => i.replace(/^(https:\/\/shop\.apostol\.ua)?\/content\/images\//, ''), imgs = x.imgs.map(pic).filter((_, i) => !(HIDE[u] || []).includes(i)); imgs[0] = '/img/shop/' + l.file; // перше фото своє, підготовлене; решта з крамниці
     const { 'Автор': a1, 'Автор і упорядник': a2, 'Упорядник': a3, 'Видавець': v } = x.f, a = a1 || a2 || a3;
     (info[k] ||= {})[u] = { d: x.desc.split('\n').filter(Boolean), f: x.f, i: imgs };
     if (x.pdf) { if (/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/.test(x.pdf)) info[k][u].pdf = x.pdf; else bad.push(u + ': дивна адреса уривка ' + x.pdf); }
