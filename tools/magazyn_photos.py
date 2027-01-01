@@ -32,6 +32,7 @@ SCENE = {'sviate-pysmo-podarunkove-10265-04-pereklad-i.-khomenka-vinchalna',
          'sviate-pysmo-indeksy-10265-08-pereklad-i.-khomenka-bila',
          'tsinuy-kozhnu-mit.-zapisnik-dlya-tebe-nedatovaniy',
          'deviatnytsiavervytsia-molytvy-do-yudy-tadeiaobrazok-z-molytvoiuvervychka-z-kryshtaliu-8mm-z-triinychkom-sviatoho-yudy-tadeia'}   # знімки-сцени (комплекти, книжка на тканині): як і вервиці, лишаються фотографією на всю плитку
+CUTOUTS = os.path.join(os.path.dirname(__file__), 'magazyn_cutouts')
 os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.join(DIR, 'raw'), exist_ok=True)
 
 
@@ -145,6 +146,10 @@ with open(log, 'a') as out:
         im = Image.open(download(x, name)); im.load()
         m = filled(im); r = {'u': x['u'], 'file': name + '.webp'}
         if name in SCENE or PHOTO.search(x['cat'][0]) and not clean(m): r['ph'] = 1
+        elif os.path.exists(os.path.join(CUTOUTS, r['file'])):      # фон прибрано окремо (Adobe «прибрати фон»): складні знімки на білому тлі з тінню
+            im = Image.open(os.path.join(CUTOUTS, r['file'])); im.load(); im = trim(im, filled(im)); r['cut'] = True
+            im.save(os.path.join(OUT, r['file']), 'WEBP', quality=84, method=4)
+            out.write(json.dumps(r, ensure_ascii=False) + '\n'); out.flush(); continue
         elif name in COVERS:
             if not SRC and not os.path.exists(os.path.join(OUT, r['file'])): raise SystemExit(f'для {name} потрібна тека з обкладинками видавництва (другий аргумент)')
             if SRC:
