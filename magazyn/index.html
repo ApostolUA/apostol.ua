@@ -43,10 +43,11 @@ a{color:var(--blue)}button,input,select{font:inherit;color:inherit}h1,h2,h3,p{ma
 .bk{position:absolute;inset:7% 9% 15%;container-type:size;display:flex;align-items:flex-end;justify-content:center;transition:transform .25s ease;transform-origin:50% 100%}
 .bk::after{content:"";position:absolute;left:-4%;right:-4%;top:100%;height:8%;margin-top:-3.2%;background:radial-gradient(closest-side,rgba(0,0,0,.36),rgba(0,0,0,.12) 55%,transparent);z-index:-1}
 .bw{position:relative;display:flex}
-.bk img{position:relative;max-width:100cqw;max-height:100cqh;object-fit:contain;mix-blend-mode:multiply;filter:drop-shadow(9px 3px 9px rgba(0,0,0,.2)) drop-shadow(2px 1px 2px rgba(0,0,0,.18))}
-.bk .rf{position:absolute;left:0;top:0;width:100%;opacity:.38;filter:blur(1.2px);mix-blend-mode:multiply}
-.cv.photo .bk{inset:0}.cv.photo .bw{width:100%;height:100%}.cv.photo .bk img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;mix-blend-mode:normal;filter:none}.cv.photo .rf,.cv.photo .bk::after{display:none}
-.p:hover .bk{transform:scale(1.03)}
+.bk img{position:relative;max-width:100cqw;max-height:100cqh;object-fit:contain;filter:drop-shadow(9px 3px 9px rgba(0,0,0,.2)) drop-shadow(2px 1px 2px rgba(0,0,0,.18))}
+.bk .rf{position:absolute;left:0;top:0;width:100%;opacity:.38;filter:blur(1.2px)}
+.cv.photo .bk{inset:0}.cv.photo .bw{width:100%;height:100%}.cv.photo .bk img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;filter:none}.cv.photo .rf,.cv.photo .bk::after{display:none}
+.p:hover .bk{transform:scale(1.03)}.p:hover .bk img{filter:none}.p:hover .bk::after{opacity:0}
+.bw.wb img,.bw.wb .rf{mix-blend-mode:multiply}.cv.raw{background:#fff}.cv.raw .bk{inset:4%}.cv.raw .bk img{filter:none}.cv.raw .rf,.cv.raw .bk::after{display:none}
 .off{position:absolute;top:10px;left:10px;background:var(--flag-yellow);color:#0b1d3a;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:800}
 .p .t{font-weight:700;font-size:14.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .p .a{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -106,6 +107,7 @@ function mirror(im){
   const x=c.getContext('2d');let s;
   try{const t=document.createElement('canvas');t.width=w;t.height=h;const g=t.getContext('2d');g.drawImage(im,0,0);s=g.getImageData(0,0,w,h).data}
   catch(e){return} // фото з чужого сайту браузер не дає читати по точках, а рівне дзеркало від краю фото було б неправдою: лишаємо без відображення
+  im.parentNode.classList.toggle('wb',[0,w-1,(h-1)*w,h*w-1].every(i=>s[i*4+3]>250&&Math.min(s[i*4],s[i*4+1],s[i*4+2])>238)); // фото, з якого біле тло не вдалося чисто вирізати: біле зливається з поличкою
   const o=x.createImageData(w,h+R),d=o.data;
   for(let col=0;col<w;col++){
     let yb=h-1;while(yb>=0&&s[(yb*w+col)*4+3]<128)yb--;
@@ -153,7 +155,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a'); if(!
   else if('theme' in d){set({theme:F.theme===d.theme?'':d.theme});if(t.closest('.sh'))scrollTo(0,0);}
   else if('cat' in d)set({cat:d.cat}); else if('sale' in d){set({sale:true});scrollTo(0,0);} else if('out' in d)set({out:true});
   else if('reset' in d){F=start();drawHome();} else if('more' in d){F.n+=STEP;drawList();}
-  else if('img' in d){const b=BY[decodeURIComponent(location.hash.slice(1))];document.querySelectorAll('.big .bk img').forEach(x=>x.src=img(b,INFO[b.k][b.u].i[d.img],true));document.querySelectorAll('.ths button').forEach(x=>x.setAttribute('aria-pressed',x===t));}
+  else if('img' in d){const b=BY[decodeURIComponent(location.hash.slice(1))];document.querySelectorAll('.big .bk img').forEach(x=>x.src=img(b,INFO[b.k][b.u].i[d.img],true));$('.big .cv').classList.toggle('raw',d.img>0);document.querySelectorAll('.ths button').forEach(x=>x.setAttribute('aria-pressed',x===t));}
   else if('full' in d){$('#desc').classList.remove('cut');t.remove();}
   else if(t.id==='fbtn')t.setAttribute('aria-expanded',$('#side').classList.toggle('open'));
 });

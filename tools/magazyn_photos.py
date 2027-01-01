@@ -1,7 +1,7 @@
 """Готує обкладинки для магазину (magazyn/): завантажує перше фото кожного товару зі shop.apostol.ua,
-вирізає книжку там, де фото зняте на сірому чи кольоровому тлі, обрізає порожні поля і кладе в img/shop/.
+вирізає книжку там, де фото зняте на білому, сірому чи кольоровому тлі, обрізає порожні поля і кладе в img/shop/.
 
-Запуск (після `node tools/magazyn.js <тека> products`):  python3 tools/magazyn_photos.py <тека>
+Запуск (після `node tools/magazyn.js <тека> products`):  python3 tools/magazyn_photos.py <тека> [тека з обкладинками видавництва]
 Потрібно: pip install rembg onnxruntime pillow scikit-image.  Повторний запуск доробляє лише те, чого бракує.
 Результат: img/shop/<товар>.webp і <тека>/photos.jsonl (його читає `magazyn.js build`).
 """
@@ -10,11 +10,28 @@ import numpy as np
 from PIL import Image
 
 DIR = sys.argv[1]
+SRC = sys.argv[2] if len(sys.argv) > 2 else None   # тека з готовими прозорими обкладинками видавництва (див. magazyn_covers.json)
+COVERS = json.load(open(os.path.join(os.path.dirname(__file__), 'magazyn_covers.json')))
 OUT = os.path.join(os.path.dirname(__file__), '..', 'img', 'shop')
 SHOP = 'https://shop.apostol.ua'
 AS_IS = re.compile('Листівки|Образки')      # пласкі картки: стоять на поличці як є
 PHOTO = re.compile('Вервиці')               # вервиці лишаються фотографією на всю плитку
 KEEP = {'deviatnytsia-do-sviatykh-podruhiv-lui-ta-zeli-marteniv-batkiv-sviatoi-terezy-vid-dytiatka-isusa-za-shchaslyve-odruzhenniai-simiu', 'bibliya-vesilna-10759-podarunkova.-u-den-vashogo-vinchannya', 'bibliya-dityacha-3049-bibliyni-labirinti-dlya-ditey', 'shliakh-do-myru-sertsia.-fulton-dzh.-shin'}                                # товари, де вирізання дало погану книжку (переглянуто очима): фото лишається як є
+HULL = {'chista-lubov', 'natisnuti-na-pauzu.-100-mitey-tishi-dlya-mam-yaki-khochut-zustrichatisya-z-isusom'}   # білі книжки на білому тлі, де форму книжки дає опукла обводка всього надрукованого (переглянуто очима)
+SCENE = {'sviate-pysmo-podarunkove-10265-04-pereklad-i.-khomenka-vinchalna',
+         'bibliia-vesilna-10155-03-podarunkova-per.ohiienka',
+         'bibliya-dityacha-3054-rozmalovka-osnovi-biblii',
+         'deviatnytsiavervytsia-molytvy-do-yudy-tadeiaobrazok-z-molytvoiuvervychka-z-kryshtaliu-skla-8mm',
+         'dityachi-biblii-dityachi-knigi_939',
+         'blahodati-povna.-zhinky-i-zhyttia-v-povnoti-komplekt-knyha-i-robochyi-zoshyt',
+         'deviatnytsia-do-bohorodytsi-shcho-rozviazuie-vuzly-vervychka.-molytovnyi-nabir.',
+         'deviatnytsiavervytsia-molytvy-do-yudy-tadeiaobrazok-z-molytvoiuvervychka-z-naturalnoho-kaminnia-do-yudy-tadeia',
+         'bibliya-dityacha-noiv-kovcheg-3052-istorii-dlya-malyat',
+         'bibliia-per.ohiienka10155-51-indeksy',
+         'bibliia-vesilna-10565-05-podarunkova-suchasnyi-pereklad',
+         'sviate-pysmo-indeksy-10265-08-pereklad-i.-khomenka-bila',
+         'tsinuy-kozhnu-mit.-zapisnik-dlya-tebe-nedatovaniy',
+         'deviatnytsiavervytsia-molytvy-do-yudy-tadeiaobrazok-z-molytvoiuvervychka-z-kryshtaliu-8mm-z-triinychkom-sviatoho-yudy-tadeia'}   # знімки-сцени (комплекти, книжка на тканині): як і вервиці, лишаються фотографією на всю плитку
 os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.join(DIR, 'raw'), exist_ok=True)
 
 
@@ -61,34 +78,54 @@ def studio(im):
 
 
 _sessions = {}
-def cut(im):
-    """Вирізає книжку. Повертає None, якщо вийшла не суцільна фігура: краще лишити фото як є, ніж показати обгризену книжку."""
+def book(im, is_hull=False):
+    """Прибирає фон навколо книжки. Повертає None, якщо чисто не виходить: краще лишити фото як є, ніж показати обгризену книжку.
+    Колір тут не рятує (біла обкладинка на білому тлі така сама, як тло), тому шукаємо форму книжки."""
     from rembg import remove, new_session
-    from skimage.morphology import convex_hull_image
+    from skimage.morphology import convex_hull_image, disk, remove_small_objects
     from skimage.measure import label
-    for model in ('isnet-general-use', 'u2net'):
+    from scipy import ndimage as nd
+    rgb = im.convert('RGB'); a = np.asarray(rgb).astype(float)
+    edge = np.concatenate([a[:2].reshape(-1, 3), a[-2:].reshape(-1, 3), a[:, :2].reshape(-1, 3), a[:, -2:].reshape(-1, 3)])
+    white = (edge.min(1) > 243).mean() > 0.25                      # тло біле, а не сіре чи кольорове
+    if not white and not studio(im): return None                    # пласка обкладинка на весь кадр: вирізати нічого
+    solid = lambda m: m.sum() / max(1, convex_hull_image(m).sum())
+    c = remove_small_objects(filled(rgb), max_size=max(20, a.shape[0] * a.shape[1] // 2000))
+    if c.sum() < 50: return None
+    hard = lambda m: Image.fromarray(np.dstack([a, nd.gaussian_filter(m.astype(float), 0.7) * 255]).astype('uint8'), 'RGBA')
+    if white:                                                       # 1) усе небіле вкладається в опуклу фігуру без білих клинів: це і є книжка
+        hull = convex_hull_image(c)
+        inside = nd.binary_fill_holes(nd.binary_closing(np.pad(c, 8), disk(6)))[8:-8, 8:-8]
+        if is_hull or (hull & ~inside).sum() / hull.sum() < 0.025: return hard(hull)
+    for model in (('u2net', 'isnet-general-use') if white else ('isnet-general-use', 'u2net')):   # 2) модель, якщо вийшла одна суцільна фігура
         s = _sessions.get(model) or _sessions.setdefault(model, new_session(model))
-        c = remove(im.convert('RGB'), session=s, post_process_mask=True)
-        m = np.asarray(c)[..., 3] > 128
+        cut = remove(rgb, session=s, post_process_mask=True)
+        m = np.asarray(cut)[..., 3] > 128
         if m.mean() < 0.12: continue
         parts = label(m); biggest = np.bincount(parts[m]).max() / m.sum()
-        if biggest > 0.97 and m.sum() / convex_hull_image(m).sum() > 0.9: return c
-    return None
-
-
-def clear_white(im):
-    """Робить прозорим майже білий фон, що тягнеться від країв: інакше на поличці видно блідий прямокутник фотографії.
-    Вищерблені краї білих обкладинок потім загладжує, щоб тінь від книжки була рівною."""
-    from skimage.measure import label
-    from skimage.morphology import disk
-    from scipy import ndimage as nd
-    a = np.asarray(im.convert('RGBA')).copy()
-    parts = label((a[..., :3].min(2) >= 232) | (a[..., 3] < 16))
-    edge = np.unique(np.concatenate([parts[0], parts[-1], parts[:, 0], parts[:, -1]]))
-    book = np.pad(~np.isin(parts, edge[edge > 0]), 16)
-    book = nd.binary_fill_holes(nd.binary_closing(book, disk(12)))[16:-16, 16:-16]
-    a[..., 3] = np.minimum(a[..., 3], nd.gaussian_filter(book.astype(float), 0.7) * 255)
-    return Image.fromarray(a)
+        if biggest > 0.97 and solid(m) > 0.9 and (not white or (m & c).sum() / c.sum() > 0.85):
+            return cut
+    if not white: return None
+    ys, xs = np.where(c)
+    if (np.ptp(xs) + 1) / a.shape[1] > 0.93 and (np.ptp(ys) + 1) / a.shape[0] > 0.93: return None   # пласка світла обкладинка на весь кадр
+    # 3) Світле, що тягнеться від країв кадру, стає прозорим рівно настільки, наскільки воно схоже на тло: так зникає фон,
+    # а м'яка тінь зі знімка лишається тінню. Біле всередині обкладинки не зачіпається. Лише коли книжка лишилась цілою фігурою.
+    tone = np.median(edge[edge.min(1) > 225], 0) - 4
+    parts = label(a.min(2) >= 225)
+    out = np.unique(np.concatenate([parts[0], parts[-1], parts[:, 0], parts[:, -1]]))
+    back = nd.binary_dilation(np.isin(parts, out[out > 0]), disk(1))
+    alpha = np.where(back, np.clip(((tone - a) / tone).max(2), 0, 1), 1.0)
+    m = nd.binary_opening(alpha > 0.5, disk(3))
+    if m.sum() < 50 or solid(m) < 0.9 or np.bincount(label(m)[m]).max() / m.sum() < 0.97:
+        # 4) Знімок на світлому тлі з густою тінню: тло разом із тінню прибираємо начисто, якщо книжка лишається цілою фігурою.
+        parts = label(a.min(2) >= tone.min() - 38)
+        out = np.unique(np.concatenate([parts[0], parts[-1], parts[:, 0], parts[:, -1]]))
+        parts = label(nd.binary_opening(~np.isin(parts, out[out > 0]), disk(4)))
+        if parts.max() == 0: return None
+        m = nd.binary_fill_holes(parts == np.bincount(parts[parts > 0]).argmax())
+        return hard(m) if m.mean() > 0.12 and solid(m) > 0.93 else None
+    color = np.clip((a - (1 - alpha[..., None]) * (tone + 4)) / np.maximum(alpha[..., None], 0.02), 0, 255)
+    return Image.fromarray(np.dstack([color, alpha * 255]).astype('uint8'), 'RGBA')
 
 
 def trim(im, m):
@@ -107,16 +144,20 @@ with open(log, 'a') as out:
         name = x['u'].replace(SHOP + '/', '').strip('/').replace('/', '_')
         im = Image.open(download(x, name)); im.load()
         m = filled(im); r = {'u': x['u'], 'file': name + '.webp'}
-        if not clean(m):
-            if PHOTO.search(x['cat'][0]): r['ph'] = 1
-            elif not AS_IS.search(x['cat'][0]):
-                im = strip_bars(im); m = filled(im)
-                c = cut(im) if studio(im) and name not in KEEP else None
-                r['cut'] = bool(c)
-                if c: im = c; m = filled(im)
-        if not r.get('ph') and (clean(m) or r.get('cut')):
-            if not r.get('cut'): im = clear_white(im)
-            im = trim(im, m)
+        if name in SCENE or PHOTO.search(x['cat'][0]) and not clean(m): r['ph'] = 1
+        elif name in COVERS:
+            if not SRC and not os.path.exists(os.path.join(OUT, r['file'])): raise SystemExit(f'для {name} потрібна тека з обкладинками видавництва (другий аргумент)')
+            if SRC:
+                im = Image.open(os.path.join(SRC, COVERS[name])); im.load(); im = trim(im, filled(im)); im.thumbnail((640, 640))
+                im.save(os.path.join(OUT, r['file']), 'WEBP', quality=84, method=4)
+            r['own'] = 1; out.write(json.dumps(r, ensure_ascii=False) + '\n'); out.flush(); continue
+        elif not AS_IS.search(x['cat'][0]) and name not in KEEP:
+            im = strip_bars(im)
+            c = book(im, name in HULL)
+            r['cut'] = bool(c)
+            if c: im = c
+            m = filled(im)
+        if not r.get('ph') and (clean(m) or r.get('cut')): im = trim(im, m)
         im.convert('RGBA' if im.mode in ('RGBA', 'LA', 'P') else 'RGB').save(os.path.join(OUT, r['file']), 'WEBP', quality=84, method=4)
         out.write(json.dumps(r, ensure_ascii=False) + '\n'); out.flush()
 print('готово')
