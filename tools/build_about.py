@@ -134,7 +134,8 @@ PAGES = {
 </section>
 
 <section id="mission" aria-labelledby="h-mission"><h2 id="h-mission">Місія «Апостол»</h2>
-<p>Фонд — частина місії «Апостол». Поруч з нами працює видавництво «Апостол»: воно видає християнські книжки
+<p>Фонд — частина місії «Апостол». Його створено, щоб нести цю місію: він фінансово допомагає втілювати її
+та різні її проєкти. Поруч з нами працює видавництво «Апостол»: воно видає християнські книжки
 з 2006 року, і першою була «Вервиця визволення». Книжки, молитовники й вервиці є в крамниці
 <a href="https://shop.apostol.ua/">shop.apostol.ua</a>.</p>
 <p>На YouTube-каналі <a href="https://www.youtube.com/@apostolua">«Місія „Апостол“»</a> — роздуми над псалмами,
@@ -196,7 +197,8 @@ everyone can find what they need, where they need it: events in their own town, 
 </section>
 
 <section id="mission" aria-labelledby="h-mission"><h2 id="h-mission">The Apostol mission</h2>
-<p>The foundation is part of the Apostol mission. Alongside us works the Apostol publishing house, which has
+<p>The foundation is part of the Apostol mission. It was created to carry this mission: it helps fund the mission
+and its various projects. Alongside us works the Apostol publishing house, which has
 published Christian books in Ukrainian since 2006; its first book was “The Rosary of Liberation”
 (<span lang="uk">«Вервиця визволення»</span>). Books, prayer books and rosaries are available at
 <a href="https://shop.apostol.ua/">shop.apostol.ua</a>.</p>
