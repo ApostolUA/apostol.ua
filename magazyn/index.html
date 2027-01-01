@@ -39,7 +39,7 @@ a{color:var(--blue)}button,input,select{font:inherit;color:inherit}h1,h2,h3,p{ma
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px}
 .p{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--fg);min-width:0}
 /* Сцена: глянцева поверхня заходить за книжку й плавно, без лінії, розчиняється у фоні; книжка стоїть на ній і м'яко віддзеркалюється. multiply розчиняє білий фон фотографій. */
-.cv{position:relative;display:block;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse 75% 16% at 50% 73%,var(--st5),transparent),linear-gradient(var(--st1) 0%,var(--st1) 38%,var(--st2) 58%,var(--st3) 80%,var(--st4) 100%)}
+.cv{position:relative;display:block;overflow-anchor:none;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse 75% 16% at 50% 73%,var(--st5),transparent),linear-gradient(var(--st1) 0%,var(--st1) 38%,var(--st2) 58%,var(--st3) 80%,var(--st4) 100%)}
 .bk{position:absolute;inset:7% 9% 15%;container-type:size;display:flex;align-items:flex-end;justify-content:center;transition:transform .25s ease;transform-origin:50% 100%}
 
 .bw{position:relative;display:flex}
