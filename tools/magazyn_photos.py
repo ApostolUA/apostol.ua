@@ -129,6 +129,13 @@ def book(im, is_hull=False):
     return Image.fromarray(np.dstack([color, alpha * 255]).astype('uint8'), 'RGBA')
 
 
+def defringe(im):
+    """Знімає з краю вирізаної книжки смужку у 2 точки: там лишається світлий обідок від старого тла."""
+    from PIL import ImageFilter
+    r, g, b, a = im.split()
+    return Image.merge('RGBA', (r, g, b, a.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(0.6))))
+
+
 def trim(im, m):
     rows, cols = np.where(m.mean(1) > 0.02)[0], np.where(m.mean(0) > 0.02)[0]
     if not len(rows) or not len(cols): return im
@@ -160,7 +167,7 @@ with open(log, 'a') as out:
             im = strip_bars(im)
             c = book(im, name in HULL)
             r['cut'] = bool(c)
-            if c: im = c
+            if c: im = defringe(c)
             m = filled(im)
         if not r.get('ph') and (clean(m) or r.get('cut')): im = trim(im, m)
         im.convert('RGBA' if im.mode in ('RGBA', 'LA', 'P') else 'RGB').save(os.path.join(OUT, r['file']), 'WEBP', quality=84, method=4)
