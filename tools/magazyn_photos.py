@@ -15,8 +15,9 @@ COVERS = json.load(open(os.path.join(os.path.dirname(__file__), 'magazyn_covers.
 OUT = os.path.join(os.path.dirname(__file__), '..', 'img', 'shop')
 SHOP = 'https://shop.apostol.ua'
 AS_IS = re.compile('Листівки|Образки')      # пласкі картки: стоять на поличці як є
+STAND = re.compile('Книги видавництва Апостол|Книги інших видавництв|Молитовники')   # книжки, які ставимо під один кут, коли є пласка обкладинка
 PHOTO = re.compile('Вервиці')               # вервиці лишаються фотографією на всю плитку
-KEEP = {'deviatnytsia-do-sviatykh-podruhiv-lui-ta-zeli-marteniv-batkiv-sviatoi-terezy-vid-dytiatka-isusa-za-shchaslyve-odruzhenniai-simiu', 'bibliya-vesilna-10759-podarunkova.-u-den-vashogo-vinchannya', 'bibliya-dityacha-3049-bibliyni-labirinti-dlya-ditey', 'shliakh-do-myru-sertsia.-fulton-dzh.-shin'}                                # товари, де вирізання дало погану книжку (переглянуто очима): фото лишається як є
+KEEP = {'zibrannya-povchan-svyatiy-yoan-zolotoustiy.-tom-1', 'zibrannya-povchan-svyatiy-yoan-zolotoustiy-tom-2', 'deviatnytsia-do-sviatykh-podruhiv-lui-ta-zeli-marteniv-batkiv-sviatoi-terezy-vid-dytiatka-isusa-za-shchaslyve-odruzhenniai-simiu', 'bibliya-vesilna-10759-podarunkova.-u-den-vashogo-vinchannya', 'bibliya-dityacha-3049-bibliyni-labirinti-dlya-ditey', 'shliakh-do-myru-sertsia.-fulton-dzh.-shin'}                                # товари, де вирізання дало погану книжку (переглянуто очима): фото лишається як є
 HULL = {'chista-lubov', 'natisnuti-na-pauzu.-100-mitey-tishi-dlya-mam-yaki-khochut-zustrichatisya-z-isusom'}   # білі книжки на білому тлі, де форму книжки дає опукла обводка всього надрукованого (переглянуто очима)
 SCENE = {'sviate-pysmo-podarunkove-10265-04-pereklad-i.-khomenka-vinchalna',
          'bibliia-vesilna-10155-03-podarunkova-per.ohiienka',
@@ -57,6 +58,13 @@ def clean(m):
     """Чи фон уже порожній: рамка у 2 пікселі майже вся біла або прозора."""
     edge = np.concatenate([m[:2].ravel(), m[-2:].ravel(), m[:, :2].ravel(), m[:, -2:].ravel()])
     return edge.mean() < 0.1
+
+
+def white_edge(im):
+    """Чи по краях кадру біле тло (тоді це не пласка обкладинка на весь кадр, а знімок чи макет на білому)."""
+    a = np.asarray(im.convert('RGB')).astype(int)
+    edge = np.concatenate([a[:2].reshape(-1, 3), a[-2:].reshape(-1, 3), a[:, :2].reshape(-1, 3), a[:, -2:].reshape(-1, 3)])
+    return (edge.min(1) > 243).mean() > 0.25
 
 
 def strip_bars(im):
@@ -136,6 +144,38 @@ def defringe(im):
     return Image.merge('RGBA', (r, g, b, a.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(0.6))))
 
 
+def stand(cover, hard, pages, H=640, yaw=28):
+    """Пласка обкладинка -> книжка, що стоїть. Кут і висота в усіх однакові; малюнок не змінюється, міняється лише перспектива.
+    Тверда обкладинка має товстий корінець, м'яка тонший (за кількістю сторінок), книжечка на скобі лише згин."""
+    from PIL import ImageDraw, ImageFilter
+    c = cover.convert('RGB'); W = round(H * c.size[0] / c.size[1]); c = c.resize((W, H), Image.LANCZOS)
+    staple = not hard and pages <= 64
+    T = H * (0.012 if staple else min(0.09, 0.02 + pages * 0.00011 + (0.012 if hard else 0)))     # товщина книжки
+    t, d = np.radians(yaw), 3.2 * H                                                                  # кут повороту і відстань камери
+    P = lambda x, y, z: (x * d / (d + z), (y - H * 0.45) * d / (d + z) + H * 0.45)
+    F = [P(0, 0, 0), P(W * np.cos(t), 0, W * np.sin(t)), P(W * np.cos(t), H, W * np.sin(t)), P(0, H, 0)]   # лицьова сторона
+    S = [P(-T * np.sin(t), 0, T * np.cos(t)), P(0, 0, 0), P(0, H, 0), P(-T * np.sin(t), H, T * np.cos(t))]   # корінець
+    ox, oy = 2 - min(q[0] for q in F + S), 2 - min(q[1] for q in F + S)
+    F, S = [(x + ox, y + oy) for x, y in F], [(x + ox, y + oy) for x, y in S]
+    size = (int(max(q[0] for q in F + S) + 3), int(max(q[1] for q in F + S) + 3))
+    out = Image.new('RGBA', size, (0, 0, 0, 0))
+
+    def put(img, quad):
+        A = []
+        for (x, y), (u, v) in zip(quad, [(0, 0), (img.size[0], 0), img.size, (0, img.size[1])]):
+            A += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]
+        k = np.linalg.solve(np.array(A, float), np.array([(0, 0), (img.size[0], 0), img.size, (0, img.size[1])], float).reshape(8))
+        layer = img.convert('RGBA').transform(size, Image.PERSPECTIVE, list(k), Image.BICUBIC)
+        m = Image.new('L', (size[0] * 3, size[1] * 3), 0); ImageDraw.Draw(m).polygon([(x * 3, y * 3) for x, y in quad], fill=255)
+        layer.putalpha(m.resize(size, Image.LANCZOS)); out.alpha_composite(layer)
+    spine = c.crop((0, 0, max(2, W // 60), H)).resize((max(8, int(T)), H)).filter(ImageFilter.GaussianBlur(3))   # корінця на фото нема: беремо колір лівого краю обкладинки
+    put(Image.blend(spine, Image.new('RGB', spine.size, (0, 0, 0)), 0.12 if staple else 0.28), S); put(c, F)
+    shine = Image.new('RGBA', size, (0, 0, 0, 0)); g = ImageDraw.Draw(shine)                                     # вузький блік уздовж корінця
+    for i in range(14): g.line([(F[0][0] + i, F[0][1]), (F[3][0] + i, F[3][1])], fill=(255, 255, 255, int(40 * (1 - i / 14))))
+    a = out.split()[3]; out.alpha_composite(shine); out.putalpha(a)
+    return out
+
+
 def trim(im, m):
     rows, cols = np.where(m.mean(1) > 0.02)[0], np.where(m.mean(0) > 0.02)[0]
     if not len(rows) or not len(cols): return im
@@ -168,8 +208,11 @@ with open(log, 'a') as out:
             c = book(im, name in HULL)
             r['cut'] = bool(c)
             if c: im = defringe(c)
+            elif STAND.search(x['cat'][0]) and im.mode in ('RGB', 'L') and 1.15 < im.size[1] / im.size[0] < 1.9 and not white_edge(im):   # пласка обкладинка на весь кадр
+                f = x.get('f', {}); pages = int(re.sub(r'\D', '', f.get('К-сть сторінок', '')) or 150)
+                im = stand(im, f.get('Обкладинка', '').lower().startswith(('тверд', 'картон')), pages); r['std'] = 1
             m = filled(im)
-        if not r.get('ph') and (clean(m) or r.get('cut')): im = trim(im, m)
+        if not r.get('ph') and not r.get('std') and (clean(m) or r.get('cut')): im = trim(im, m)
         im.convert('RGBA' if im.mode in ('RGBA', 'LA', 'P') else 'RGB').save(os.path.join(OUT, r['file']), 'WEBP', quality=84, method=4)
         out.write(json.dumps(r, ensure_ascii=False) + '\n'); out.flush()
 print('готово')
