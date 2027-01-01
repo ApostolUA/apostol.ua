@@ -41,13 +41,13 @@ a{color:var(--blue)}button,input,select{font:inherit;color:inherit}h1,h2,h3,p{ma
 /* Сцена: глянцева поверхня заходить за книжку й плавно, без лінії, розчиняється у фоні; книжка стоїть на ній і м'яко віддзеркалюється. multiply розчиняє білий фон фотографій. */
 .cv{position:relative;display:block;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse 75% 16% at 50% 73%,var(--st5),transparent),linear-gradient(var(--st1) 0%,var(--st1) 38%,var(--st2) 58%,var(--st3) 80%,var(--st4) 100%)}
 .bk{position:absolute;inset:7% 9% 15%;container-type:size;display:flex;align-items:flex-end;justify-content:center;transition:transform .25s ease;transform-origin:50% 100%}
-.bk::after{content:"";position:absolute;left:-4%;right:-4%;top:100%;height:8%;margin-top:-3.2%;background:radial-gradient(closest-side,rgba(0,0,0,.36),rgba(0,0,0,.12) 55%,transparent);z-index:-1}
+
 .bw{position:relative;display:flex}
-.bk img{position:relative;max-width:100cqw;max-height:100cqh;object-fit:contain;filter:drop-shadow(9px 3px 9px rgba(0,0,0,.2)) drop-shadow(2px 1px 2px rgba(0,0,0,.18))}
+.bk img{position:relative;height:min(100cqh,100cqw/var(--r,1));}
 .bk .rf{position:absolute;left:0;top:0;width:100%;opacity:.38;filter:blur(1.2px)}
-.cv.photo .bk{inset:0}.cv.photo .bw{width:100%;height:100%}.cv.photo .bk img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;filter:none}.cv.photo .rf,.cv.photo .bk::after{display:none}
-.p:hover .bk{transform:scale(1.03)}.p:hover .bk img{filter:none}.p:hover .bk::after{opacity:0}
-.bw.wb img,.bw.wb .rf{mix-blend-mode:multiply}.cv.raw{background:#fff}.cv.raw .bk{inset:4%}.cv.raw .bk img{filter:none}.cv.raw .rf,.cv.raw .bk::after{display:none}
+.cv.photo .bk{inset:0}.cv.photo .bw{width:100%;height:100%}.cv.photo .bk img{width:100%;height:100%;object-fit:cover}.cv.photo .rf{display:none}
+.p:hover .bk{transform:scale(1.03)}
+.bw.wb img,.bw.wb .rf{mix-blend-mode:multiply}.cv.raw{background:#fff}.cv.raw .bk{inset:4%}.cv.raw .rf{display:none}
 .off{position:absolute;top:10px;left:10px;background:var(--flag-yellow);color:#0b1d3a;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:800}
 .p .t{font-weight:700;font-size:14.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .p .a{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -103,6 +103,7 @@ const stage=(src,alt='',lazy=' loading="lazy"')=>`<span class="bk"><span class="
 function mirror(im){
   const c=im.previousElementSibling,w=im.naturalWidth,h=im.naturalHeight,R=Math.round(h*.32);
   if(im.closest('.photo')||!w)return;
+  im.style.setProperty('--r',w/h); // співвідношення сторін: за ним сторінка дає кожній книжці однакову висоту
   c.width=w;c.height=h+R;c.style.height=100*(h+R)/h+'%';
   const x=c.getContext('2d');let s;
   try{const t=document.createElement('canvas');t.width=w;t.height=h;const g=t.getContext('2d');g.drawImage(im,0,0);s=g.getImageData(0,0,w,h).data}
