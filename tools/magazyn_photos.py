@@ -150,14 +150,21 @@ def stand(cover, hard, pages, H=640, yaw=28):
     from PIL import ImageDraw, ImageFilter
     c = cover.convert('RGB'); W = round(H * c.size[0] / c.size[1]); c = c.resize((W, H), Image.LANCZOS)
     staple = not hard and pages <= 64
-    T = H * (0.012 if staple else min(0.09, 0.02 + pages * 0.00011 + (0.012 if hard else 0)))     # товщина книжки
+    T = H * (0.012 if staple else min(0.075, 0.016 + pages * 0.0001 + (0.008 if hard else 0)))     # товщина книжки
     t, d = np.radians(yaw), 3.2 * H                                                                  # кут повороту і відстань камери
     P = lambda x, y, z: (x * d / (d + z), (y - H * 0.45) * d / (d + z) + H * 0.45)
-    F = [P(0, 0, 0), P(W * np.cos(t), 0, W * np.sin(t)), P(W * np.cos(t), H, W * np.sin(t)), P(0, H, 0)]   # лицьова сторона
-    S = [P(-T * np.sin(t), 0, T * np.cos(t)), P(0, 0, 0), P(0, H, 0), P(-T * np.sin(t), H, T * np.cos(t))]   # корінець
-    ox, oy = 2 - min(q[0] for q in F + S), 2 - min(q[1] for q in F + S)
-    F, S = [(x + ox, y + oy) for x, y in F], [(x + ox, y + oy) for x, y in S]
-    size = (int(max(q[0] for q in F + S) + 3), int(max(q[1] for q in F + S) + 3))
+    if hard:                                                                                         # паз уздовж корінця, як у справжньої твердої палітурки
+        x = np.arange(W)[None, :, None]; g0, gw = H * 0.034, H * 0.006
+        k = 1 - 0.22 * np.exp(-((x - g0) / gw) ** 2) + 0.10 * np.exp(-((x - g0 - 2.2 * gw) / gw) ** 2)
+        c = Image.fromarray(np.clip(np.asarray(c, float) * k, 0, 255).astype('uint8'))
+    L = lambda u, w, y: P(u * np.cos(t) - w * np.sin(t), y, u * np.sin(t) + w * np.cos(t))           # точка книжки (u вздовж обкладинки, w углиб) на знімку
+    bulge, n = T * (0.3 if hard else 0.04), 24                                                      # тверда має заокруглений корінець, м'яка майже плаский
+    arc = [(-bulge * np.sin(a), T / 2 * (1 - np.cos(a)), a) for a in np.linspace(0, np.pi, n + 1)]
+    F = [L(0, 0, 0), L(W, 0, 0), L(W, 0, H), L(0, 0, H)]
+    pts = F + [L(u, w, y) for u, w, _ in arc for y in (0, H)]
+    ox, oy = 2 - min(q[0] for q in pts), 2 - min(q[1] for q in pts)
+    size = (int(max(q[0] for q in pts) + ox + 2), int(max(q[1] for q in pts) + oy + 2))
+    sh = lambda quad: [(x + ox, y + oy) for x, y in quad]
     out = Image.new('RGBA', size, (0, 0, 0, 0))
 
     def put(img, quad):
@@ -168,11 +175,16 @@ def stand(cover, hard, pages, H=640, yaw=28):
         layer = img.convert('RGBA').transform(size, Image.PERSPECTIVE, list(k), Image.BICUBIC)
         m = Image.new('L', (size[0] * 3, size[1] * 3), 0); ImageDraw.Draw(m).polygon([(x * 3, y * 3) for x, y in quad], fill=255)
         layer.putalpha(m.resize(size, Image.LANCZOS)); out.alpha_composite(layer)
-    spine = c.crop((0, 0, max(2, W // 60), H)).resize((max(8, int(T)), H)).filter(ImageFilter.GaussianBlur(3))   # корінця на фото нема: беремо колір лівого краю обкладинки
-    put(Image.blend(spine, Image.new('RGB', spine.size, (0, 0, 0)), 0.12 if staple else 0.28), S); put(c, F)
-    shine = Image.new('RGBA', size, (0, 0, 0, 0)); g = ImageDraw.Draw(shine)                                     # вузький блік уздовж корінця
-    for i in range(14): g.line([(F[0][0] + i, F[0][1]), (F[3][0] + i, F[3][1])], fill=(255, 255, 255, int(40 * (1 - i / 14))))
-    a = out.split()[3]; out.alpha_composite(shine); out.putalpha(a)
+    # Корінця на фото нема: малюнок переходить на нього дзеркально від лівого краю обкладинки, чітко, без розмиття.
+    pt = lambda a: (-bulge * np.sin(a), T / 2 * (1 - np.cos(a)))
+    seg = [np.hypot(arc[i + 1][0] - arc[i][0], arc[i + 1][1] - arc[i][1]) for i in range(n)]; pos = np.concatenate([[0], np.cumsum(seg)])
+    for i in reversed(range(n)):
+        a0, a1 = max(0, arc[i][2] - 0.06), min(np.pi, arc[i + 1][2] + 0.06)                          # смужки трохи заходять одна на одну, щоб не було швів
+        (u0, w0), (u1, w1) = pt(a0), pt(a1); mid = (a0 + a1) / 2 / np.pi
+        dark = (0.02 if staple else 0.04) + (0.16 if staple else 0.45) * mid ** 0.9                  # що далі від лицьової сторони, то темніше
+        strip = c.crop((int(pos[i]), 0, int(pos[i]) + max(1, int(np.ceil(seg[i]))), H)).transpose(Image.FLIP_LEFT_RIGHT)
+        put(Image.blend(strip, Image.new('RGB', strip.size, (0, 0, 0)), dark), sh([L(u1, w1, 0), L(u0, w0, 0), L(u0, w0, H), L(u1, w1, H)]))
+    put(c, sh(F))
     return out
 
 
