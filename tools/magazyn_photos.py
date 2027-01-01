@@ -154,8 +154,8 @@ def stand(cover, hard, pages, H=640, yaw=28):
     t, d = np.radians(yaw), 3.2 * H                                                                  # кут повороту і відстань камери
     P = lambda x, y, z: (x * d / (d + z), (y - H * 0.45) * d / (d + z) + H * 0.45)
     if hard:                                                                                         # паз уздовж корінця, як у справжньої твердої палітурки
-        x = np.arange(W)[None, :, None]; g0, gw = H * 0.034, H * 0.006
-        k = 1 - 0.22 * np.exp(-((x - g0) / gw) ** 2) + 0.10 * np.exp(-((x - g0 - 2.2 * gw) / gw) ** 2)
+        x = np.arange(W)[None, :, None]; g0, gw = H * 0.03, H * 0.0055
+        k = 1 - 0.30 * np.exp(-((x - g0) / gw) ** 2) + 0.07 * np.exp(-((x - g0 + 2.6 * gw) / (1.4 * gw)) ** 2)   # світло справа: лівий схил паза світлий, дно темне
         c = Image.fromarray(np.clip(np.asarray(c, float) * k, 0, 255).astype('uint8'))
     L = lambda u, w, y: P(u * np.cos(t) - w * np.sin(t), y, u * np.sin(t) + w * np.cos(t))           # точка книжки (u вздовж обкладинки, w углиб) на знімку
     bulge, n = T * (0.3 if hard else 0.04), 24                                                      # тверда має заокруглений корінець, м'яка майже плаский
