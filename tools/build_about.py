@@ -17,8 +17,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from build import COPY, ROOT, write  # noqa: E402
 
 SITE = "https://apostol.ua"
+# Спільна адреса фонду для розділу «Контакт» (особистих адрес на сторінці не показуємо).
+EMAIL = "news@apostol.ua"
 # Ключ форми «Контакт» (web3forms.com): листи з форми йдуть на пошту, до якої прив'язано ключ.
-# Сам ключ не таємний, а адреси на сторінці й у коді немає. Поки ключа немає, розділ «Контакт» не збирається.
+# Сам ключ не таємний. Поки ключа немає, у «Контакті» стоїть лише адреса, без форми.
 FORM_KEY = os.environ.get("ABOUT_FORM_KEY", "")
 FORM_URL = "https://api.web3forms.com/submit"
 
@@ -167,7 +169,7 @@ PAGES = {
 </dl>
 </section>
 """,
-        "form": {"h": "Контакт", "intro": "Напишіть нам. Будемо раді вашому листу.", "name": "Ваше ім'я",
+        "form": {"h": "Контакт", "intro": "Напишіть нам: {mail}. Будемо раді вашому листу.", "name": "Ваше ім'я",
                  "email": "Ваша пошта, щоб ми могли відповісти", "msg": "Повідомлення", "send": "Надіслати",
                  "sending": "Надсилаю…", "ok": "Дякуємо! Лист надіслано. Відповімо на вашу пошту.",
                  "fail": "Не вдалося надіслати лист. Спробуйте ще раз трохи згодом.",
@@ -233,7 +235,7 @@ of Ukraine (non-profit code 0005, decision of the State Tax Service, 2012)</dd><
 </dl>
 </section>
 """,
-        "form": {"h": "Contact", "intro": "Write to us. We will be glad to hear from you.", "name": "Your name",
+        "form": {"h": "Contact", "intro": "Write to us at {mail}. We will be glad to hear from you.", "name": "Your name",
                  "email": "Your email, so that we can reply", "msg": "Message", "send": "Send",
                  "sending": "Sending…", "ok": "Thank you! Your message has been sent. We will reply to your email.",
                  "fail": "The message could not be sent. Please try again a little later.",
@@ -252,6 +254,7 @@ JSON_LD = json.dumps({
     "url": SITE + "/",
     "foundingDate": "2012-08-07",
     "taxID": "38330752",
+    "email": EMAIL,
     "address": {
         "@type": "PostalAddress",
         "streetAddress": "вул. Павлика, 7/3",
@@ -263,11 +266,15 @@ JSON_LD = json.dumps({
 
 
 def contact(f):
-    """Розділ «Контакт» з формою. Перевірка полів: у браузері (required, type=email) і на боці сервісу.
-    Після успіху форму замінює подяка, тож той самий лист двічі не піде."""
-    return f"""
+    """Розділ «Контакт»: адреса фонду, а коли є ключ, ще й форма. Перевірка полів: у браузері (required,
+    type=email) і на боці сервісу. Після успіху форму замінює подяка, тож той самий лист двічі не піде."""
+    intro = f["intro"].format(mail=f'<a href="mailto:{EMAIL}">{EMAIL}</a>')
+    head = f'''
 <section id="contact" aria-labelledby="h-contact"><h2 id="h-contact">{f['h']}</h2>
-<p>{f['intro']}</p>
+<p>{intro}</p>'''
+    if not FORM_KEY:
+        return head + "\n</section>\n"
+    return head + f"""
 <form class="form" id="form" action="{FORM_URL}" method="post">
 <input type="hidden" name="access_key" value="{FORM_KEY}"><input type="hidden" name="subject" value="{f['subject']}">
 <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
@@ -293,7 +300,7 @@ fetch(f.action,{{method:'POST',headers:{{'Content-Type':'application/json',Accep
 
 def page(lang):
     p = PAGES[lang]
-    body = p["body"] + (contact(p["form"]) if FORM_KEY else "")
+    body = p["body"] + contact(p["form"])
     url = f"{SITE}/{p['path']}/"
     alts = "".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}/{q["path"]}/">' for l, q in PAGES.items())
     langs = "".join(
@@ -328,6 +335,6 @@ def page(lang):
 
 if __name__ == "__main__":
     if not FORM_KEY:
-        print("УВАГА: ключа форми немає (FORM_KEY), сторінки зібрано без розділу «Контакт».")
+        print("УВАГА: ключа форми немає (FORM_KEY), у «Контакті» лише адреса, без форми.")
     for lang, p in PAGES.items():
         write(ROOT / p["path"] / "index.html", page(lang))
