@@ -147,7 +147,7 @@ def defringe(im):
 def stand(cover, hard, pages, H=640, yaw=28):
     """Пласка обкладинка -> книжка, що стоїть. Кут і висота в усіх однакові; малюнок не змінюється, міняється лише перспектива.
     Тверда обкладинка має товстий корінець, м'яка тонший (за кількістю сторінок), книжечка на скобі лише згин."""
-    from PIL import ImageDraw, ImageFilter
+    from PIL import ImageDraw, ImageFilter, ImageChops
     c = cover.convert('RGB'); W = round(H * c.size[0] / c.size[1]); c = c.resize((W, H), Image.LANCZOS)
     staple = not hard and pages <= 64
     T = H * (0.012 if staple else min(0.075, 0.016 + pages * 0.0001 + (0.008 if hard else 0)))     # товщина книжки
@@ -158,7 +158,7 @@ def stand(cover, hard, pages, H=640, yaw=28):
         k = 1 - 0.30 * np.exp(-((x - g0) / gw) ** 2) + 0.07 * np.exp(-((x - g0 + 2.6 * gw) / (1.4 * gw)) ** 2)   # світло справа: лівий схил паза світлий, дно темне
         c = Image.fromarray(np.clip(np.asarray(c, float) * k, 0, 255).astype('uint8'))
     L = lambda u, w, y: P(u * np.cos(t) - w * np.sin(t), y, u * np.sin(t) + w * np.cos(t))           # точка книжки (u вздовж обкладинки, w углиб) на знімку
-    bulge, n = T * (0.3 if hard else 0.04), 24                                                      # тверда має заокруглений корінець, м'яка майже плаский
+    bulge, n = (T * 0.3, 24) if hard else (0, 1)                                                      # тверда має заокруглений корінець, м'яка майже плаский
     arc = [(-bulge * np.sin(a), T / 2 * (1 - np.cos(a)), a) for a in np.linspace(0, np.pi, n + 1)]
     F = [L(0, 0, 0), L(W, 0, 0), L(W, 0, H), L(0, 0, H)]
     pts = F + [L(u, w, y) for u, w, _ in arc for y in (0, H)]
@@ -182,9 +182,16 @@ def stand(cover, hard, pages, H=640, yaw=28):
         a0, a1 = max(0, arc[i][2] - 0.06), min(np.pi, arc[i + 1][2] + 0.06)                          # смужки трохи заходять одна на одну, щоб не було швів
         (u0, w0), (u1, w1) = pt(a0), pt(a1); mid = (a0 + a1) / 2 / np.pi
         dark = (0.02 if staple else 0.04) + (0.16 if staple else 0.45) * mid ** 0.9                  # що далі від лицьової сторони, то темніше
-        strip = c.crop((int(pos[i]), 0, int(pos[i]) + max(1, int(np.ceil(seg[i]))), H)).transpose(Image.FLIP_LEFT_RIGHT)
-        put(Image.blend(strip, Image.new('RGB', strip.size, (0, 0, 0)), dark), sh([L(u1, w1, 0), L(u0, w0, 0), L(u0, w0, H), L(u1, w1, H)]))
+        if hard: strip = Image.blend(c.crop((int(pos[i]), 0, int(pos[i]) + max(1, int(np.ceil(seg[i]))), H)).transpose(Image.FLIP_LEFT_RIGHT), Image.new('RGB', (max(1, int(np.ceil(seg[i]))), H), (0, 0, 0)), dark)
+        else:                                                                                        # м'яка на клеї й на скобі: плаский корінець кольору лівого краю, різкі кути
+            strip = c.crop((0, 0, max(2, W // 60), H)).resize((max(8, int(T)), H)).filter(ImageFilter.GaussianBlur(3))
+            strip = Image.blend(strip, Image.new('RGB', strip.size, (0, 0, 0)), 0.12 if staple else 0.28)
+        put(strip, sh([L(u1, w1, 0), L(u0, w0, 0), L(u0, w0, H), L(u1, w1, H)]))
     put(c, sh(F))
+    if hard:                                                                                         # у твердої палітурки кути трохи заокруглені
+        al = out.split()[3]; r = H * 0.009
+        soft = al.filter(ImageFilter.GaussianBlur(r)).point(lambda v: 255 if v > 150 else 0).filter(ImageFilter.GaussianBlur(0.8))
+        out.putalpha(ImageChops.multiply(al, soft))
     return out
 
 
